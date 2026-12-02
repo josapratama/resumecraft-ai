@@ -217,7 +217,6 @@ export default function Home() {
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [isJobTrackerOpen, setIsJobTrackerOpen] = useState(false);
   const [templateFilter, setTemplateFilter] = useState("All");
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const cvListQuery = trpc.cv.list.useQuery(undefined, {
     enabled: isAuthenticated,

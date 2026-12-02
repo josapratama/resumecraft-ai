@@ -6,6 +6,7 @@ import {
   formatCVDate,
 } from "./cvFormatters";
 import { analyzeKeywordGap, extractKeywords, suggestBulletDrafts } from "./atsKeywordGap";
+import { buildJobTrackerCsv } from "./jobTrackerCsv";
 
 describe("cvFormatters", () => {
   it("formats education titles cleanly", () => {
@@ -47,5 +48,15 @@ describe("atsKeywordGap", () => {
     const drafts = suggestBulletDrafts(res.missing, "Backend Engineer");
     expect(drafts.length).toBe(1);
     expect(drafts[0]).toContain("kubernetes");
+  });
+});
+
+describe("jobTrackerCsv", () => {
+  it("escapes commas and quotes cleanly in CSV export", () => {
+    const csv = buildJobTrackerCsv([
+      { company: 'PT "Maju", Tbk', role: "Frontend Engineer", status: "interview", notes: "Jam 10:00" },
+    ]);
+    expect(csv).toContain("Perusahaan,Posisi,Status");
+    expect(csv).toContain('"PT ""Maju"", Tbk",Frontend Engineer,interview');
   });
 });

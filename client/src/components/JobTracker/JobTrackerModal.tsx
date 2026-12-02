@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { downloadJobTrackerCsv } from "@/lib/jobTrackerCsv";
 import JobTrackerBoard, { isOverdue, type CvOption, type JobStatus } from "./JobTrackerBoard";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n";
@@ -211,6 +212,19 @@ export default function JobTrackerModal({
                 {t("job_tracker.view_list", "Daftar")}
               </button>
             </div>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={applications.length === 0}
+              onClick={() => {
+                downloadJobTrackerCsv(applications);
+                toast.success("Daftar lamaran diekspor ke job-tracker.csv!");
+              }}
+              className="text-xs h-8 rounded-xl border-neutral-200"
+              title="Unduh daftar lamaran sebagai CSV"
+            >
+              CSV
+            </Button>
             <Button
               size="sm"
               onClick={() => setIsAdding(v => !v)}

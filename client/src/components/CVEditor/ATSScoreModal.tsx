@@ -36,6 +36,7 @@ interface ATSScoreModalProps {
   onClose: () => void;
   defaultRole?: string;
   cvTextParts?: string[];
+  latestWorkExp?: { id: number; jobTitle: string; company: string; description?: string | null } | null;
 }
 
 interface ATSResult {
@@ -60,6 +61,7 @@ export default function ATSScoreModal({
   onClose,
   defaultRole = "",
   cvTextParts = [],
+  latestWorkExp = null,
 }: ATSScoreModalProps) {
   const { t } = useI18n();
   const [targetRole, setTargetRole] = useState(defaultRole);
@@ -101,6 +103,23 @@ export default function ATSScoreModal({
       category: "Technical & Core Skills",
       proficiency: "intermediate",
     });
+  };
+
+  const appendWorkBulletMutation = trpc.cv.workExperience.update.useMutation({
+    onSuccess: () => {
+      toast.success(`Poin ditambahkan ke ${latestWorkExp?.jobTitle || "Pengalaman Kerja"}!`);
+      utils.cv.loadFull.invalidate({ cvId });
+    },
+    onError: (err: any) => {
+      toast.error(`Gagal menyisipkan poin: ${err.message}`);
+    },
+  });
+
+  const handleInsertBullet = (draft: string) => {
+    if (!latestWorkExp) return;
+    const prevDesc = (latestWorkExp.description || "").trim();
+    const nextDesc = prevDesc ? `${prevDesc}\n• ${draft}` : `• ${draft}`;
+    appendWorkBulletMutation.mutate({ id: latestWorkExp.id, description: nextDesc });
   };
 
   const extractMutation = trpc.cvAI.extractJobVacancyFromImage.useMutation({
@@ -346,17 +365,33 @@ export default function ATSScoreModal({
                           Saran Poin Pengalaman (Klik untuk salin):
                         </p>
                         {suggestBulletDrafts(liveGap.missing, targetRole).map((draft, idx) => (
-                          <button
+                          <div
                             key={idx}
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(draft);
-                              toast.success("Saran poin pengalaman disalin ke clipboard!");
-                            }}
-                            className="w-full text-left text-[11px] text-neutral-700 bg-white hover:bg-indigo-50 border border-neutral-200 rounded-lg px-2.5 py-1.5 transition-colors"
+                            className="flex items-start justify-between gap-2 text-[11px] text-neutral-700 bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5"
                           >
-                            • {draft}
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(draft);
+                                toast.success("Saran poin pengalaman disalin ke clipboard!");
+                              }}
+                              className="text-left hover:text-indigo-700 transition-colors flex-1"
+                              title="Klik untuk salin ke clipboard"
+                            >
+                              • {draft}
+                            </button>
+                            {latestWorkExp && (
+                              <button
+                                type="button"
+                                onClick={() => handleInsertBullet(draft)}
+                                disabled={appendWorkBulletMutation.isPending}
+                                className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100"
+                                title={`Sisipkan ke ${latestWorkExp.jobTitle}`}
+                              >
+                                + Sisipkan
+                              </button>
+                            )}
+                          </div>
                         ))}
                       </div>
                     </>

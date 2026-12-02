@@ -70,6 +70,7 @@ export default function CVEditorModals(props: CVEditorModalsProps) {
         onClose={() => props.setShowATSModal(false)}
         defaultRole={cvData.cv.targetRole || cvData.cv.title}
         cvTextParts={cvTextParts}
+        latestWorkExp={displayData.workExperiences?.[0] ?? null}
       />
       <HRScreeningModal isOpen={props.showHRScreeningModal} onClose={() => props.setShowHRScreeningModal(false)} cvData={displayData} />
       <WhatsAppPitchModal isOpen={props.showWAPitchModal} onClose={() => props.setShowWAPitchModal(false)} cvData={displayData} />

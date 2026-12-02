@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { analyzeKeywordGap } from "@/lib/atsKeywordGap";
+import { analyzeKeywordGap, suggestBulletDrafts } from "@/lib/atsKeywordGap";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -325,21 +325,41 @@ export default function ATSScoreModal({
                     </span>
                   </div>
                   {liveGap.missing.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {liveGap.missing.slice(0, 10).map((kw) => (
-                        <button
-                          key={kw}
-                          type="button"
-                          onClick={() => handleAddMissingKeyword(kw)}
-                          disabled={addSkillMutation.isPending}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
-                          title={`Tambahkan "${kw}" ke Skills CV`}
-                        >
-                          <Plus className="w-2.5 h-2.5" />
-                          {kw}
-                        </button>
-                      ))}
-                    </div>
+                    <>
+                      <div className="flex flex-wrap gap-1">
+                        {liveGap.missing.slice(0, 10).map((kw) => (
+                          <button
+                            key={kw}
+                            type="button"
+                            onClick={() => handleAddMissingKeyword(kw)}
+                            disabled={addSkillMutation.isPending}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                            title={`Tambahkan "${kw}" ke Skills CV`}
+                          >
+                            <Plus className="w-2.5 h-2.5" />
+                            {kw}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="pt-1.5 border-t border-neutral-200/80 space-y-1">
+                        <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-wide">
+                          Saran Poin Pengalaman (Klik untuk salin):
+                        </p>
+                        {suggestBulletDrafts(liveGap.missing, targetRole).map((draft, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(draft);
+                              toast.success("Saran poin pengalaman disalin ke clipboard!");
+                            }}
+                            className="w-full text-left text-[11px] text-neutral-700 bg-white hover:bg-indigo-50 border border-neutral-200 rounded-lg px-2.5 py-1.5 transition-colors"
+                          >
+                            • {draft}
+                          </button>
+                        ))}
+                      </div>
+                    </>
                   )}
                 </div>
               )}

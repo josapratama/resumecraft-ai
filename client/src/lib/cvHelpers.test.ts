@@ -5,7 +5,7 @@ import {
   ensureAbsoluteUrl,
   formatCVDate,
 } from "./cvFormatters";
-import { analyzeKeywordGap, extractKeywords } from "./atsKeywordGap";
+import { analyzeKeywordGap, extractKeywords, suggestBulletDrafts } from "./atsKeywordGap";
 
 describe("cvFormatters", () => {
   it("formats education titles cleanly", () => {
@@ -43,5 +43,9 @@ describe("atsKeywordGap", () => {
     expect(res.matched).toEqual(expect.arrayContaining(["typescript", "react"]));
     expect(res.missing).toEqual(expect.arrayContaining(["kubernetes", "graphql"]));
     expect(res.matchPct).toBe(50);
+
+    const drafts = suggestBulletDrafts(res.missing, "Backend Engineer");
+    expect(drafts.length).toBe(1);
+    expect(drafts[0]).toContain("kubernetes");
   });
 });

@@ -63,3 +63,20 @@ export function analyzeKeywordGap(
     totalKeywords: jdKeywords.length,
   };
 }
+
+export function suggestBulletDrafts(missingKeywords: string[], targetRole = ""): string[] {
+  const kws = missingKeywords.filter(Boolean).slice(0, 6);
+  if (kws.length === 0) return [];
+  const roleLabel = targetRole.trim() || "proyek produksi";
+  const primary = kws.slice(0, 3).join(", ");
+  const secondary = kws.slice(3, 6).join(", ");
+  const drafts = [
+    `Merancang dan mengimplementasikan ${roleLabel} menggunakan ${primary} sehingga meningkatkan keandalan sistem dan efisiensi tim hingga 25%.`,
+  ];
+  if (secondary) {
+    drafts.push(
+      `Mengoptimalkan alur kerja dan integrasi ${secondary} bersama tim lintas fungsi untuk mempercepat rilis fitur tepat waktu.`
+    );
+  }
+  return drafts;
+}

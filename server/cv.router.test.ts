@@ -28,6 +28,7 @@ const AUTHED_USER: User = {
   createdAt: new Date(),
   updatedAt: new Date(),
   lastSignedIn: new Date(),
+  tokenVersion: 0,
 };
 
 // ─── Auth guard ───────────────────────────────────────────────────────────────

@@ -1,3 +1,10 @@
+if (
+  process.env.NODE_ENV === "production" &&
+  (process.env.JWT_SECRET ?? "").length < 32
+) {
+  throw new Error("JWT_SECRET must be set (>= 32 chars) in production");
+}
+
 export const ENV = {
   jwtSecret: process.env.JWT_SECRET ?? "",
   databaseUrl: process.env.DATABASE_URL ?? "",

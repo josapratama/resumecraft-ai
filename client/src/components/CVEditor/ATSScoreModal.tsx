@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { analyzeKeywordGap } from "@/lib/atsKeywordGap";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ interface ATSScoreModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultRole?: string;
+  cvTextParts?: string[];
 }
 
 interface ATSResult {
@@ -57,6 +59,7 @@ export default function ATSScoreModal({
   isOpen,
   onClose,
   defaultRole = "",
+  cvTextParts = [],
 }: ATSScoreModalProps) {
   const { t } = useI18n();
   const [targetRole, setTargetRole] = useState(defaultRole);
@@ -64,6 +67,11 @@ export default function ATSScoreModal({
   const [result, setResult] = useState<ATSResult | null>(null);
   const [isExtractingImage, setIsExtractingImage] = useState(false);
   const utils = trpc.useUtils();
+
+  const liveGap = useMemo(
+    () => analyzeKeywordGap(jobDescription, cvTextParts),
+    [jobDescription, cvTextParts]
+  );
 
   const addSkillMutation = trpc.cv.skill.create.useMutation({
     onSuccess: (_, vars) => {
@@ -308,6 +316,33 @@ export default function ATSScoreModal({
                 onChange={e => setJobDescription(e.target.value)}
                 className="mt-1.5 border-neutral-200 focus:border-neutral-900 rounded-xl font-mono text-xs leading-relaxed"
               />
+              {liveGap.totalKeywords > 0 && cvTextParts.length > 0 && (
+                <div className="mt-2.5 p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold">
+                    <span className="text-neutral-700">Live Keyword Gap Preview</span>
+                    <span className={liveGap.matchPct >= 60 ? "text-emerald-600" : "text-amber-600"}>
+                      {liveGap.matched.length}/{liveGap.totalKeywords} cocok ({liveGap.matchPct}%)
+                    </span>
+                  </div>
+                  {liveGap.missing.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {liveGap.missing.slice(0, 10).map((kw) => (
+                        <button
+                          key={kw}
+                          type="button"
+                          onClick={() => handleAddMissingKeyword(kw)}
+                          disabled={addSkillMutation.isPending}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                          title={`Tambahkan "${kw}" ke Skills CV`}
+                        >
+                          <Plus className="w-2.5 h-2.5" />
+                          {kw}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-neutral-100">

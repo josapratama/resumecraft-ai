@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import JobTrackerBoard, { isOverdue, type CvOption, type JobStatus } from "./JobTrackerBoard";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,8 @@ import {
   HelpCircle,
   XCircle,
   FileText,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -61,6 +64,35 @@ export default function JobTrackerModal({
     { id: "rejected", label: t("job_tracker.status_rejected", "Belum Berhasil"), color: "bg-slate-100 text-slate-600 border-slate-200" },
   ];
 
+  const labels: Record<JobStatus, string> = {
+    applied: t("job_tracker.status_applied", "Terkirim"),
+    screening: t("job_tracker.status_screening", "Skrining / Tes"),
+    interview: t("job_tracker.status_interview", "Wawancara"),
+    offer: t("job_tracker.status_offer", "Tawaran Kerja (Offer)"),
+    rejected: t("job_tracker.status_rejected", "Belum Berhasil"),
+  };
+  const { data: cvData } = trpc.cv.list.useQuery(undefined, { enabled: isOpen });
+  const cvs: CvOption[] = useMemo(
+    () => ((cvData as any[]) ?? []).map(c => ({ id: c.id as number, title: (c.title as string) || `CV #${c.id}` })),
+    [cvData]
+  );
+  const [view, setView] = useState<"board" | "list">("board");
+  const [followUpDate, setFollowUpDate] = useState("");
+  const [formCvId, setFormCvId] = useState<number | undefined>(defaultCvId);
+
+  const stats = useMemo(() => {
+    const counts: Record<JobStatus, number> = { applied: 0, screening: 0, interview: 0, offer: 0, rejected: 0 };
+    for (const a of applications) if (a.status in counts) counts[a.status as JobStatus]++;
+    const total = applications.length;
+    const responded = total - counts.applied;
+    return {
+      counts,
+      total,
+      overdue: applications.filter(isOverdue).length,
+      responseRate: total ? Math.round((responded / total) * 100) : 0,
+    };
+  }, [applications]);
+
   const [isAdding, setIsAdding] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [jobTitle, setJobTitle] = useState("");
@@ -80,6 +112,7 @@ export default function JobTrackerModal({
       setJobUrl("");
       setSalaryExpectation("");
       setNotes("");
+      setFollowUpDate("");
       toast.success(t("job_tracker.created_toast", "Lamaran berhasil ditambahkan ke pelacak!"));
     },
     onError: err => {
@@ -88,14 +121,30 @@ export default function JobTrackerModal({
   });
 
   const updateMutation = trpc.jobTracker.update.useMutation({
-    onSuccess: () => {
-      utils.jobTracker.list.invalidate();
-      toast.success(t("job_tracker.updated_toast", "Status lamaran diperbarui"));
+    onMutate: async vars => {
+      await utils.jobTracker.list.cancel();
+      const prev = utils.jobTracker.list.getData();
+      utils.jobTracker.list.setData(undefined, old =>
+        old?.map(a => {
+          if (a.id !== vars.id) return a;
+          const { id: _id, ...patch } = vars;
+          return { ...a, ...(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as any) };
+        })
+      );
+      return { prev };
     },
-    onError: err => {
+    onError: (err, _vars, ctx) => {
+      if (ctx?.prev) utils.jobTracker.list.setData(undefined, ctx.prev);
       toast.error(err.message || t("job_tracker.update_error_toast", "Gagal memperbarui"));
     },
+    onSettled: () => {
+      utils.jobTracker.list.invalidate();
+    },
   });
+  const changeStatus = (id: number, status: JobStatus) => updateMutation.mutate({ id, status });
+  const patchApp = (id: number, data: { followUpDate?: string | null; cvId?: number | null }) =>
+    updateMutation.mutate({ id, ...data });
+  const removeApp = (id: number) => deleteMutation.mutate({ id });
 
   const deleteMutation = trpc.jobTracker.delete.useMutation({
     onSuccess: () => {
@@ -118,7 +167,8 @@ export default function JobTrackerModal({
       status,
       salaryExpectation: salaryExpectation.trim() || undefined,
       notes: notes.trim() || undefined,
-      cvId: defaultCvId,
+      followUpDate: followUpDate || undefined,
+      cvId: formCvId,
     });
   };
 
@@ -142,6 +192,25 @@ export default function JobTrackerModal({
               </div>
             </div>
 
+            <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-lg border border-neutral-200 overflow-hidden" role="group">
+              <button
+                type="button"
+                onClick={() => setView("board")}
+                className={`px-2 h-8 text-xs flex items-center gap-1 ${view === "board" ? "bg-indigo-600 text-white" : "bg-white text-neutral-600"}`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                {t("job_tracker.view_board", "Papan")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("list")}
+                className={`px-2 h-8 text-xs flex items-center gap-1 ${view === "list" ? "bg-indigo-600 text-white" : "bg-white text-neutral-600"}`}
+              >
+                <List className="w-3.5 h-3.5" />
+                {t("job_tracker.view_list", "Daftar")}
+              </button>
+            </div>
             <Button
               size="sm"
               onClick={() => setIsAdding(v => !v)}
@@ -150,6 +219,7 @@ export default function JobTrackerModal({
               <Plus className="w-3.5 h-3.5" />
               <span>{isAdding ? t("actions.cancel", "Batal") : t("job_tracker.add_btn", "Tambah Lamaran Baru")}</span>
             </Button>
+            </div>
           </div>
         </DialogHeader>
 
@@ -231,6 +301,32 @@ export default function JobTrackerModal({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <Label className="text-[11px] font-semibold text-neutral-700">{t("job_tracker.follow_up_date", "Tanggal follow-up")}</Label>
+                <Input
+                  type="date"
+                  value={followUpDate}
+                  onChange={e => setFollowUpDate(e.target.value)}
+                  className="h-8 text-xs bg-white mt-1 border-neutral-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <Label className="text-[11px] font-semibold text-neutral-700">{t("job_tracker.cv_label", "CV yang dipakai")}</Label>
+                <Select value={formCvId ? String(formCvId) : "none"} onValueChange={v => setFormCvId(v === "none" ? undefined : Number(v))}>
+                  <SelectTrigger className="h-8 text-xs bg-white mt-1 border-neutral-200 rounded-lg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("job_tracker.cv_none", "— Tanpa CV —")}</SelectItem>
+                    {cvs.map(cv => (
+                      <SelectItem key={cv.id} value={String(cv.id)}>{cv.title}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
             <div>
               <Label className="text-[11px] font-semibold text-neutral-700">{t("job_tracker.notes_label", "Catatan Tambahan (Kontak HRD, Jadwal Wawancara, dll)")}</Label>
               <Input
@@ -263,7 +359,26 @@ export default function JobTrackerModal({
           </form>
         )}
 
-        {/* Content Body: Kanban Columns */}
+        {/* Stats */}
+        {applications.length > 0 && (
+          <div className="px-4 pt-3 flex flex-wrap items-center gap-2 text-[11px]">
+            {(Object.keys(labels) as JobStatus[]).map(s => (
+              <span key={s} className="px-2 py-1 rounded-full bg-neutral-100 text-neutral-700 font-semibold">
+                {labels[s]}: {stats.counts[s]}
+              </span>
+            ))}
+            <span className="px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">
+              {t("job_tracker.response_rate", "Tingkat respons")}: {stats.responseRate}%
+            </span>
+            {stats.overdue > 0 && (
+              <span className="px-2 py-1 rounded-full bg-red-50 text-red-700 font-semibold">
+                ⚠ {t("job_tracker.overdue_count", "Follow-up terlewat")}: {stats.overdue}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Content */}
         <div className="flex-1 overflow-x-auto overflow-y-auto p-4">
           {isLoading ? (
             <div className="py-16 text-center space-y-2">
@@ -279,136 +394,62 @@ export default function JobTrackerModal({
               <p className="text-xs text-neutral-500 leading-relaxed">
                 {t("job_tracker.empty_desc", "Mulai catat setiap lamaran yang Anda kirim ke perusahaan atau sekolah agar proses rekrutmen terorganisir rapi.")}
               </p>
-              <Button
-                onClick={() => setIsAdding(true)}
-                className="text-xs gap-1.5 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl"
-              >
+              <Button onClick={() => setIsAdding(true)} className="text-xs gap-1.5 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">
                 <Plus className="w-3.5 h-3.5" />
                 {t("job_tracker.first_app_btn", "Catat Lamaran Pertama")}
               </Button>
             </div>
+          ) : view === "board" ? (
+            <JobTrackerBoard
+              applications={applications}
+              cvs={cvs}
+              labels={labels}
+              onStatusChange={changeStatus}
+              onPatch={patchApp}
+              onDelete={removeApp}
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 min-w-[760px]">
-              {STATUS_COLUMNS.map(col => {
-                const colApps = applications.filter(a => a.status === col.id);
+            <ul className="space-y-2">
+              {applications.map(app => {
+                const overdue = isOverdue(app);
                 return (
-                  <div key={col.id} className="bg-neutral-50/80 rounded-xl p-2.5 border border-neutral-200/80 flex flex-col gap-2">
-                    {/* Column Header */}
-                    <div className="flex items-center justify-between pb-1.5 border-b border-neutral-200">
-                      <span className="text-[11px] font-bold text-neutral-700 uppercase tracking-wider">
-                        {col.label}
-                      </span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-neutral-200 text-neutral-700">
-                        {colApps.length}
-                      </span>
+                  <li
+                    key={app.id}
+                    className={`flex flex-wrap items-center gap-3 p-2.5 rounded-lg border bg-white text-xs ${overdue ? "border-red-300" : "border-neutral-200"}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-neutral-900 truncate">{app.jobTitle}</p>
+                      <p className="text-[11px] text-neutral-600 truncate">{app.companyName}</p>
                     </div>
-
-                    {/* Cards */}
-                    <div className="space-y-2 flex-1">
-                      {colApps.map(app => (
-                        <div
-                          key={app.id}
-                          className="p-2.5 bg-white rounded-lg border border-neutral-200 shadow-2xs space-y-2 hover:border-neutral-300 transition-all text-xs"
-                        >
-                          <div>
-                            <h5 className="font-bold text-neutral-900 leading-tight">
-                              {app.jobTitle}
-                            </h5>
-                            <p className="text-[11px] text-neutral-600 font-medium mt-0.5 flex items-center gap-1">
-                              <Building className="w-3 h-3 text-neutral-400 shrink-0" />
-                              <span className="truncate">{app.companyName}</span>
-                            </p>
-                          </div>
-
-                          {app.location && (
-                            <p className="text-[10px] text-neutral-500 flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-neutral-400 shrink-0" />
-                              <span className="truncate">{app.location}</span>
-                            </p>
-                          )}
-
-                          {app.notes && (
-                            <p className="text-[10px] text-neutral-600 bg-neutral-50 p-1.5 rounded border border-neutral-100 leading-relaxed">
-                              {app.notes}
-                            </p>
-                          )}
-
-                          {/* Follow-up Reminder Alert if applied >= 5 days ago */}
-                          {app.status === "applied" && (() => {
-                            if (!app.appliedDate) return null;
-                            const d = new Date(app.appliedDate);
-                            if (isNaN(d.getTime())) return null;
-                            const days = Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
-                            if (days >= 5) {
-                              const followUpMsg = `Selamat pagi/siang Bapak/Ibu Tim Rekrutmen ${app.companyName}.\n\nPerkenalkan saya pelamar untuk posisi ${app.jobTitle} yang telah mengirimkan berkas lamaran pada tanggal ${app.appliedDate}.\n\nMelalui pesan ini, saya bermaksud menanyakan apakah ada perkembangan informasi terkait proses seleksi untuk posisi tersebut. Saya sangat tertarik untuk dapat bergabung dan berkontribusi di ${app.companyName}.\n\nTerima kasih banyak atas waktu dan perhatian Bapak/Ibu. 🙏`;
-                              return (
-                                <div className="p-1.5 rounded-md bg-amber-50 border border-amber-200 flex items-center justify-between text-[10px] text-amber-900">
-                                  <span>⚡ {t("job_tracker.follow_up_alert", "Waktunya follow-up ({n} hari)").replace("{n}", String(days))}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(followUpMsg);
-                                      toast.success(t("job_tracker.follow_up_copied", "Draf pesan follow-up disalin!"));
-                                    }}
-                                    className="font-bold underline text-amber-800 hover:text-amber-950"
-                                  >
-                                    {t("actions.copy", "Salin Teks")}
-                                  </button>
-                                </div>
-                              );
-                            }
-                            return null;
-                          })()}
-
-                          {/* Quick Status Dropdown & Actions */}
-                          <div className="flex items-center justify-between pt-1 border-t border-neutral-100">
-                            <select
-                              value={app.status}
-                              onChange={e =>
-                                updateMutation.mutate({
-                                  id: app.id,
-                                  status: e.target.value as any,
-                                })
-                              }
-                              className="text-[10px] font-semibold bg-neutral-100 border border-neutral-200 rounded px-1 py-0.5 text-neutral-700 cursor-pointer"
-                            >
-                              <option value="applied">{t("job_tracker.status_applied", "Terkirim")}</option>
-                              <option value="screening">{t("job_tracker.status_screening", "Skrining")}</option>
-                              <option value="interview">{t("job_tracker.status_interview", "Wawancara")}</option>
-                              <option value="offer">{t("job_tracker.status_offer", "Offering")}</option>
-                              <option value="rejected">{t("job_tracker.status_rejected", "Ditolak")}</option>
-                            </select>
-
-                            <div className="flex items-center gap-1">
-                              {app.jobUrl && (
-                                <a
-                                  href={app.jobUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="w-5 h-5 flex items-center justify-center rounded hover:bg-neutral-100 text-neutral-400 hover:text-neutral-700"
-                                  title={t("job_tracker.open_link_tooltip", "Buka Link Lowongan")}
-                                >
-                                  <ExternalLink className="w-3 h-3" />
-                                </a>
-                              )}
-                              <button
-                                onClick={() => deleteMutation.mutate({ id: app.id })}
-                                className="w-5 h-5 flex items-center justify-center rounded hover:bg-red-50 text-neutral-400 hover:text-red-600"
-                                title={t("actions.delete", "Hapus")}
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
+                    {app.followUpDate && (
+                      <span className={`text-[10px] font-semibold ${overdue ? "text-red-600" : "text-neutral-500"}`}>
+                        {overdue ? "⚠ " : ""}{app.followUpDate}
+                      </span>
+                    )}
+                    <select
+                      value={app.status}
+                      onChange={e => changeStatus(app.id, e.target.value as JobStatus)}
+                      className="text-[11px] font-semibold bg-neutral-100 border border-neutral-200 rounded px-1 py-0.5"
+                    >
+                      {(Object.keys(labels) as JobStatus[]).map(s => (
+                        <option key={s} value={s}>{labels[s]}</option>
                       ))}
-                    </div>
-                  </div>
+                    </select>
+                    {app.jobUrl && (
+                      <a href={app.jobUrl} target="_blank" rel="noreferrer" className="text-neutral-400 hover:text-neutral-700">
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    <button type="button" onClick={() => removeApp(app.id)} className="text-neutral-400 hover:text-red-600" title={t("actions.delete", "Hapus")}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
+
 
         {/* Footer */}
         <div className="p-3 bg-neutral-50 border-t border-neutral-100 flex items-center justify-between px-5">

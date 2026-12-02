@@ -1,29 +1,38 @@
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { COOKIE_NAME } from "@shared/const";
 import type { Express, Request, Response } from "express";
 import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
-import { hashPassword, signSession, verifyPassword } from "./auth";
+import { expressRateLimit } from "./rateLimit";
+import { SESSION_MAX_AGE_MS, authenticateRequest, hashPassword, signSession, verifyPassword } from "./auth";
 
 export function registerAuthRoutes(app: Express) {
+  // Brute-force protection: 10 attempts / 15 min per IP
+  const authLimiter = expressRateLimit(10, 15 * 60 * 1000);
+  app.use(["/api/auth/register", "/api/auth/login"], authLimiter);
+
   // POST /api/auth/register
   app.post("/api/auth/register", async (req: Request, res: Response) => {
     try {
-      const { username, password, name } = req.body ?? {};
+      const { password, name } = req.body ?? {};
+      const username =
+        typeof req.body?.username === "string"
+          ? req.body.username.trim().toLowerCase()
+          : req.body?.username;
 
       if (!username || !password) {
         res.status(400).json({ error: "username and password are required" });
         return;
       }
-      if (typeof username !== "string" || username.length < 3) {
+      if (typeof username !== "string" || username.length < 3 || username.length > 50 || !/^[a-z0-9_.-]+$/.test(username)) {
         res
           .status(400)
-          .json({ error: "username must be at least 3 characters" });
+          .json({ error: "username must be 3-50 chars (a-z, 0-9, _ . -)" });
         return;
       }
-      if (typeof password !== "string" || password.length < 6) {
+      if (typeof password !== "string" || password.length < 8 || password.length > 72) {
         res
           .status(400)
-          .json({ error: "password must be at least 6 characters" });
+          .json({ error: "password must be 8-72 characters" });
         return;
       }
 
@@ -37,17 +46,18 @@ export function registerAuthRoutes(app: Express) {
       const user = await db.createUser({
         username,
         passwordHash,
-        name: name || username,
+        name: typeof name === "string" && name.trim() ? name.trim().slice(0, 100) : username,
       });
 
       const token = await signSession({
         userId: user.id,
         username: user.username,
         name: user.name ?? username,
+        tokenVersion: user.tokenVersion,
       });
 
       const cookieOptions = getSessionCookieOptions(req);
-      res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: SESSION_MAX_AGE_MS });
       res.json({
         ok: true,
         user: { id: user.id, username: user.username, name: user.name },
@@ -61,14 +71,20 @@ export function registerAuthRoutes(app: Express) {
   // POST /api/auth/login
   app.post("/api/auth/login", async (req: Request, res: Response) => {
     try {
-      const { username, password } = req.body ?? {};
+      const { password } = req.body ?? {};
+      const username =
+        typeof req.body?.username === "string"
+          ? req.body.username.trim()
+          : req.body?.username;
 
       if (!username || !password) {
         res.status(400).json({ error: "username and password are required" });
         return;
       }
 
-      const user = await db.getUserByUsername(username);
+      const user =
+        (await db.getUserByUsername(username)) ??
+        (typeof username === "string" ? await db.getUserByUsername(username.toLowerCase()) : undefined);
       if (!user || !user.passwordHash) {
         res.status(401).json({ error: "Invalid username or password" });
         return;
@@ -84,10 +100,11 @@ export function registerAuthRoutes(app: Express) {
         userId: user.id,
         username: user.username,
         name: user.name ?? username,
+        tokenVersion: user.tokenVersion,
       });
 
       const cookieOptions = getSessionCookieOptions(req);
-      res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: SESSION_MAX_AGE_MS });
       res.json({
         ok: true,
         user: { id: user.id, username: user.username, name: user.name },
@@ -99,7 +116,13 @@ export function registerAuthRoutes(app: Express) {
   });
 
   // POST /api/auth/logout
-  app.post("/api/auth/logout", (req: Request, res: Response) => {
+  app.post("/api/auth/logout", async (req: Request, res: Response) => {
+    try {
+      const user = await authenticateRequest(req);
+      await db.bumpTokenVersion(user.id);
+    } catch {
+      // no valid session: nothing to revoke
+    }
     const cookieOptions = getSessionCookieOptions(req);
     res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
     res.json({ ok: true });
@@ -108,9 +131,9 @@ export function registerAuthRoutes(app: Express) {
   // GET /api/auth/authhub/config
   app.get("/api/auth/authhub/config", (_req: Request, res: Response) => {
     const authhubUrl = process.env.AUTHHUB_URL || "https://auth.josapratama.com";
-    const clientId = process.env.AUTHHUB_CLIENT_ID || "ah_client_resumecraft_4c2d1e";
+    const clientId = process.env.AUTHHUB_CLIENT_ID || "";
     res.json({
-      enabled: true,
+      enabled: Boolean(clientId),
       authhub_url: authhubUrl.replace(/\/+$/, ""),
       client_id: clientId,
     });
@@ -126,8 +149,13 @@ export function registerAuthRoutes(app: Express) {
       }
 
       const authhubUrl = (process.env.AUTHHUB_URL || "https://auth.josapratama.com").replace(/\/+$/, "");
-      const clientId = process.env.AUTHHUB_CLIENT_ID || "ah_client_resumecraft_4c2d1e";
-      const clientSecret = process.env.AUTHHUB_CLIENT_SECRET || "ah_secret_resumecraft_7b9a8f2e4d6c1a5b3e";
+      const clientId = process.env.AUTHHUB_CLIENT_ID || "";
+      const clientSecret = process.env.AUTHHUB_CLIENT_SECRET || "";
+
+      if (!clientId || !clientSecret) {
+        res.status(503).json({ error: "AuthHub SSO belum dikonfigurasi di server." });
+        return;
+      }
 
       const tokenResp = await fetch(`${authhubUrl}/api/v1/auth/token`, {
         method: "POST",
@@ -172,17 +200,18 @@ export function registerAuthRoutes(app: Express) {
         userId: localUser.id,
         username: localUser.username,
         name: localUser.name ?? localUser.username,
+        tokenVersion: localUser.tokenVersion,
       });
 
       const cookieOptions = getSessionCookieOptions(req);
-      res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: SESSION_MAX_AGE_MS });
       res.json({
         ok: true,
         user: { id: localUser.id, username: localUser.username, name: localUser.name },
       });
     } catch (err: any) {
       console.error("[Auth] AuthHub SSO callback failed:", err);
-      res.status(500).json({ error: err.message || "Gagal mengautentikasi dengan AuthHub SSO" });
+      res.status(500).json({ error: "Gagal mengautentikasi dengan AuthHub SSO" });
     }
   });
 }

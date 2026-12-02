@@ -596,6 +596,26 @@ export async function duplicateCV(input: DuplicateCVInput) {
   });
 }
 
+export async function bumpTokenVersion(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db
+    .update(users)
+    .set({ tokenVersion: sql`${users.tokenVersion} + 1` })
+    .where(eq(users.id, userId));
+}
+
+export async function getPersonalInfo(cvId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db
+    .select()
+    .from(personalInfos)
+    .where(eq(personalInfos.cvId, cvId))
+    .limit(1);
+  return result[0];
+}
+
 export async function getOrCreatePersonalInfo(cvId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -1423,11 +1443,12 @@ export async function updateJobApplication(
 ): Promise<JobApplication | null> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
+  const ownership = sql`${jobApplications.id} = ${id} AND ${jobApplications.userId} = ${userId}`;
   await db
     .update(jobApplications)
     .set({ ...data, updatedAt: new Date() })
-    .where(sql`${jobApplications.id} = ${id} AND ${jobApplications.userId} = ${userId}`);
-  const [row] = await db.select().from(jobApplications).where(eq(jobApplications.id, id));
+    .where(ownership);
+  const [row] = await db.select().from(jobApplications).where(ownership);
   return row || null;
 }
 

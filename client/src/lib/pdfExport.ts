@@ -52,7 +52,12 @@ export async function exportCVToPDF(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${fileName.replace(/\.pdf$/i, "")}</title>
+  <title>${fileName
+    .replace(/\.pdf$/i, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")}</title>
   ${styleLinks}
   ${inlineStyles}
   <style>

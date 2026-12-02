@@ -20,6 +20,7 @@ export const users = mysqlTable("users", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+  tokenVersion: int("tokenVersion").default(0).notNull(),
 });
 
 export type User = typeof users.$inferSelect;
@@ -263,6 +264,7 @@ export const jobApplications = mysqlTable("jobApplications", {
   jobUrl: varchar("jobUrl", { length: 512 }),
   status: varchar("status", { length: 32 }).default("applied").notNull(),
   appliedDate: varchar("appliedDate", { length: 64 }),
+  followUpDate: varchar("followUpDate", { length: 10 }),
   notes: text("notes"),
   salaryExpectation: varchar("salaryExpectation", { length: 128 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

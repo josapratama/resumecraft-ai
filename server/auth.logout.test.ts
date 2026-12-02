@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import { COOKIE_NAME } from "../shared/const";
 import type { TrpcContext } from "./_core/context";
+
+vi.mock("./db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db")>();
+  return {
+    ...actual,
+    bumpTokenVersion: vi.fn().mockResolvedValue(undefined),
+  };
+});
 
 type CookieCall = {
   name: string;
@@ -26,6 +34,7 @@ function createAuthContext(): {
     createdAt: new Date(),
     updatedAt: new Date(),
     lastSignedIn: new Date(),
+    tokenVersion: 0,
   };
 
   const ctx: TrpcContext = {

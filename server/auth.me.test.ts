@@ -21,6 +21,7 @@ const SAMPLE_USER: User = {
   createdAt: new Date("2024-01-01"),
   updatedAt: new Date("2024-01-01"),
   lastSignedIn: new Date("2024-01-01"),
+  tokenVersion: 0,
 };
 
 describe("auth.me", () => {

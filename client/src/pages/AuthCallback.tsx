@@ -39,7 +39,7 @@ export default function AuthCallback() {
 
     const savedState = sessionStorage.getItem("authhub_sso_state");
     sessionStorage.removeItem("authhub_sso_state");
-    if (savedState && state && savedState !== state) {
+    if (!savedState || !state || savedState !== state) {
       setStatus("error");
       setErrorMessage("Validasi keamanan CSRF (state) gagal. Silakan coba login kembali.");
       return;

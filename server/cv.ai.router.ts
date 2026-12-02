@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { protectedProcedure, router } from "./_core/trpc";
+import { aiProcedure as protectedProcedure, router } from "./_core/trpc";
+import { createRequire } from "module";
+import { safeFetch, readTextCapped } from "./_core/ssrf";
+
+const nodeRequire = createRequire(import.meta.url);
 import {
   getCVById,
   getOrCreatePersonalInfo,
@@ -280,7 +284,7 @@ The description should be 2-3 bullet points highlighting achievements and impact
     .input(
       z.object({
         cvId: z.number(),
-        text: z.string().trim(),
+        text: z.string().trim().max(20000),
         context: z.enum(["summary", "description", "skill"]),
       })
     )
@@ -337,7 +341,7 @@ Provide only the improved text, without any explanation or quotes.`;
         messages: z.array(
           z.object({
             role: z.enum(["user", "assistant"]),
-            content: z.string().trim(),
+            content: z.string().trim().max(10000),
           })
         ),
       })
@@ -375,7 +379,7 @@ Provide only the improved text, without any explanation or quotes.`;
     .input(
       z.object({
         cvId: z.number(),
-        jobDescription: z.string().trim().min(10),
+        jobDescription: z.string().trim().min(10).max(20000),
         targetRole: z.string().trim().optional(),
       })
     )
@@ -437,7 +441,7 @@ Return a VALID JSON object ONLY (strictly without markdown backticks or commenta
   extractJobVacancyFromImage: protectedProcedure
     .input(
       z.object({
-        imageBase64: z.string().min(20),
+        imageBase64: z.string().min(20).max(15_000_000),
       })
     )
     .mutation(async ({ input }) => {
@@ -1050,13 +1054,12 @@ Return a VALID JSON object ONLY matching this structure:
 
       // Case 2: General URL scraper & AI parser
       try {
-        const resp = await fetch(targetUrl, {
+        const resp = await safeFetch(targetUrl, {
           headers: {
             "User-Agent":
               "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             Accept: "text/html,application/xhtml+xml,application/json,*/*",
           },
-          signal: AbortSignal.timeout(15000),
         });
 
         if (!resp.ok) {
@@ -1067,10 +1070,10 @@ Return a VALID JSON object ONLY matching this structure:
         let extractedText = "";
 
         if (contentType.includes("application/json")) {
-          const json = await resp.json();
+          const json = JSON.parse(await readTextCapped(resp));
           extractedText = JSON.stringify(json, null, 2);
         } else {
-          const html = await resp.text();
+          const html = await readTextCapped(resp);
           const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
           const pageTitle = titleMatch ? titleMatch[1].trim() : "";
 
@@ -1193,7 +1196,7 @@ Return a VALID JSON object ONLY matching this schema:
 
   // ─── AI Resume Parser (Import from raw text / PDF) ─────────────────────────
   parseResumeText: protectedProcedure
-    .input(z.object({ rawText: z.string().trim().min(20) }))
+    .input(z.object({ rawText: z.string().trim().min(20).max(60000) }))
     .mutation(async ({ input }) => {
       return parseStructuredResumeFromText(input.rawText);
     }),
@@ -1201,7 +1204,7 @@ Return a VALID JSON object ONLY matching this schema:
   parseResumeDocument: protectedProcedure
     .input(
       z.object({
-        fileBase64: z.string().min(20),
+        fileBase64: z.string().min(20).max(15_000_000),
         fileName: z.string().default("resume.pdf"),
       })
     )
@@ -1210,10 +1213,28 @@ Return a VALID JSON object ONLY matching this schema:
       const base64Data = input.fileBase64.replace(/^data:[^;]+;base64,/, "");
       const buffer = Buffer.from(base64Data, "base64");
 
-      if (input.fileName.toLowerCase().endsWith(".pdf")) {
+      const lowerName = input.fileName.toLowerCase();
+      if (lowerName.endsWith(".docx")) {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          const pdfParse = require("pdf-parse");
+          const mammoth = await import("mammoth");
+          const result = await mammoth.extractRawText({ buffer });
+          extractedText = result.value || "";
+        } catch (err: any) {
+          console.error("DOCX parse failed:", err);
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Tidak dapat membaca file DOCX. Pastikan file tidak rusak.",
+          });
+        }
+      } else if (lowerName.endsWith(".doc")) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Format .doc lama tidak didukung. Simpan sebagai .docx atau PDF.",
+        });
+      } else if (lowerName.endsWith(".pdf")) {
+        try {
+          // Import the lib file directly: the package root runs a debug routine.
+          const pdfParse = nodeRequire("pdf-parse/lib/pdf-parse.js");
           const pdfData = await pdfParse(buffer);
           extractedText = pdfData.text || "";
         } catch (err: any) {
@@ -1240,7 +1261,7 @@ Return a VALID JSON object ONLY matching this schema:
       z.object({
         jobTitle: z.string().optional(),
         company: z.string().optional(),
-        rawBullet: z.string().min(3),
+        rawBullet: z.string().min(3).max(2000),
       })
     )
     .mutation(async ({ input }) => {
@@ -1309,7 +1330,7 @@ KEMBALIKAN HANYA JSON VALID dengan format:
     .input(
       z.object({
         question: z.string().min(5),
-        userAnswer: z.string().min(5),
+        userAnswer: z.string().min(5).max(10000),
         targetRole: z.string().optional(),
       })
     )

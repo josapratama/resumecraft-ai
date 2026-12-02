@@ -4,8 +4,8 @@ import { ENV } from "./env";
 export function registerStorageProxy(app: Express) {
   app.get("/app-storage/*", async (req, res) => {
     const key = (req.params as Record<string, string>)[0];
-    if (!key) {
-      res.status(400).send("Missing storage key");
+    if (!key || key.includes("..") || key.includes("\\") || key.length > 512) {
+      res.status(400).send("Invalid storage key");
       return;
     }
 

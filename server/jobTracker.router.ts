@@ -1,4 +1,19 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import { getCVById } from "./db";
+
+async function assertOwnsCv(cvId: number, userId: number) {
+  const cv = await getCVById(cvId);
+  if (!cv || cv.userId !== userId) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "CV tidak ditemukan" });
+  }
+}
+
+const optDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal harus berformat YYYY-MM-DD")
+  .optional()
+  .nullable();
 import { protectedProcedure, router } from "./_core/trpc";
 import {
   getJobApplicationsByUserId,
@@ -20,13 +35,15 @@ export const jobTrackerRouter = router({
         location: z.string().optional().nullable(),
         jobUrl: z.string().optional().nullable(),
         status: z.enum(["applied", "screening", "interview", "offer", "rejected"]).default("applied"),
-        appliedDate: z.string().optional().nullable(),
+        appliedDate: optDate,
+        followUpDate: optDate,
         notes: z.string().optional().nullable(),
         salaryExpectation: z.string().optional().nullable(),
         cvId: z.number().optional().nullable(),
       })
     )
     .mutation(async ({ ctx, input }) => {
+      if (input.cvId) await assertOwnsCv(input.cvId, ctx.user.id);
       return createJobApplication({
         userId: ctx.user.id,
         companyName: input.companyName,
@@ -35,6 +52,7 @@ export const jobTrackerRouter = router({
         jobUrl: input.jobUrl ?? null,
         status: input.status,
         appliedDate: input.appliedDate || new Date().toISOString().split("T")[0],
+        followUpDate: input.followUpDate || null,
         notes: input.notes ?? null,
         salaryExpectation: input.salaryExpectation ?? null,
         cvId: input.cvId ?? null,
@@ -50,13 +68,16 @@ export const jobTrackerRouter = router({
         location: z.string().optional().nullable(),
         jobUrl: z.string().optional().nullable(),
         status: z.enum(["applied", "screening", "interview", "offer", "rejected"]).optional(),
-        appliedDate: z.string().optional().nullable(),
+        appliedDate: optDate,
+        followUpDate: optDate,
         notes: z.string().optional().nullable(),
         salaryExpectation: z.string().optional().nullable(),
+        cvId: z.number().optional().nullable(),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const { id, ...data } = input;
+      if (data.cvId) await assertOwnsCv(data.cvId, ctx.user.id);
       return updateJobApplication(id, ctx.user.id, data);
     }),
 

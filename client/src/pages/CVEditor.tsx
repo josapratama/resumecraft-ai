@@ -67,25 +67,8 @@ import ProjectsForm from "@/components/CVEditor/ProjectsForm";
 import CertificationsForm from "@/components/CVEditor/CertificationsForm";
 import LanguagesForm from "@/components/CVEditor/LanguagesForm";
 import CustomSectionsForm from "@/components/CVEditor/CustomSectionsForm";
-import ATSScoreModal from "@/components/CVEditor/ATSScoreModal";
-import CoverLetterModal from "@/components/CVEditor/CoverLetterModal";
-import InterviewPrepModal from "@/components/CVEditor/InterviewPrepModal";
-import TranslateCVModal from "@/components/CVEditor/TranslateCVModal";
-import SharePublicModal from "@/components/CVEditor/SharePublicModal";
-import StyleCustomizerModal from "@/components/CVEditor/StyleCustomizerModal";
-import GrammarCheckModal from "@/components/CVEditor/GrammarCheckModal";
-import EmailDraftModal from "@/components/CVEditor/EmailDraftModal";
-import JobTrackerModal from "@/components/JobTracker/JobTrackerModal";
-import DocumentChecklistModal from "@/components/CVEditor/DocumentChecklistModal";
-import SalaryBenchmarkModal from "@/components/CVEditor/SalaryBenchmarkModal";
-import CareerPitchModal from "@/components/CVEditor/CareerPitchModal";
-import JobMatcherModal from "@/components/CVEditor/JobMatcherModal";
-import TemplateGalleryModal from "@/components/CVEditor/TemplateGalleryModal";
 import ATSReadinessBadge from "@/components/CVEditor/ATSReadinessBadge";
-import DuplicateCVModal from "@/components/CVEditor/DuplicateCVModal";
-import HRScreeningModal from "@/components/CVEditor/HRScreeningModal";
-import WhatsAppPitchModal from "@/components/CVEditor/WhatsAppPitchModal";
-import CVSnapshotModal from "@/components/CVEditor/CVSnapshotModal";
+import CVEditorModals from "@/components/CVEditor/CVEditorModals";
 import CVPreview from "@/components/CVEditor/CVPreview";
 import { AIChatBox } from "@/components/AIChatBox";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -278,7 +261,7 @@ export default function CVEditor() {
 
   // Live preview state — updated whenever any form saves.
   const [previewData, setPreviewData] = useState<FullCVData | null>(null);
-  const seeded = useRef(false);
+  const seeded = useRef<number | null>(null);
 
   const {
     data: cvData,
@@ -354,8 +337,8 @@ export default function CVEditor() {
 
   // Seed template + preview from DB exactly once on first successful load
   useEffect(() => {
-    if (cvData && !seeded.current) {
-      seeded.current = true;
+    if (cvData && seeded.current !== cvIdNum) {
+      seeded.current = cvIdNum;
       setTemplate(cvData.cv.template);
       if (cvData.cv.paperSize) {
         setPaperSize(cvData.cv.paperSize as PaperSize);
@@ -399,7 +382,7 @@ export default function CVEditor() {
       const merged = { ...prev, ...updated };
       try {
         localStorage.setItem(`resumecraft_draft_${cvIdNum}`, JSON.stringify(merged));
-      } catch {}
+      } catch { }
       return merged;
     });
   }, [cvIdNum]);
@@ -920,15 +903,15 @@ export default function CVEditor() {
                           `${cvData.cv.title || "resume"}.pdf`,
                           paperSize
                         );
-                          toast.info(t("topbar.pdf_dialog_info", "Pilih 'Save as PDF' pada dialog cetak untuk mengunduh PDF."), {
-                            duration: 5000,
-                          });
-                        } catch (err: any) {
-                          toast.error(`${t("topbar.pdf_failed", "Export PDF gagal:")} ${err.message || String(err)}`);
-                        } finally {
-                          setIsExporting(false);
-                        }
-                      }}
+                        toast.info(t("topbar.pdf_dialog_info", "Pilih 'Save as PDF' pada dialog cetak untuk mengunduh PDF."), {
+                          duration: 5000,
+                        });
+                      } catch (err: any) {
+                        toast.error(`${t("topbar.pdf_failed", "Export PDF gagal:")} ${err.message || String(err)}`);
+                      } finally {
+                        setIsExporting(false);
+                      }
+                    }}
                     className="flex items-center gap-2.5 text-xs font-medium cursor-pointer rounded-lg py-2"
                   >
                     <div className="w-7 h-7 rounded-md bg-red-50 text-red-600 flex items-center justify-center shrink-0">
@@ -1180,8 +1163,8 @@ export default function CVEditor() {
               <button
                 onClick={() => handleSetMobileTab("editor")}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${mobileTab === "editor"
-                    ? "bg-white text-neutral-900 shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-800"
+                  ? "bg-white text-neutral-900 shadow-sm"
+                  : "text-neutral-500 hover:text-neutral-800"
                   }`}
               >
                 <Pencil className="w-3.5 h-3.5" />
@@ -1191,8 +1174,8 @@ export default function CVEditor() {
               <button
                 onClick={() => handleSetMobileTab("preview")}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${mobileTab === "preview"
-                    ? "bg-white text-neutral-900 shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-800"
+                  ? "bg-white text-neutral-900 shadow-sm"
+                  : "text-neutral-500 hover:text-neutral-800"
                   }`}
               >
                 <Eye className="w-3.5 h-3.5 text-blue-600" />
@@ -1202,8 +1185,8 @@ export default function CVEditor() {
               <button
                 onClick={() => handleSetMobileTab("chat")}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${mobileTab === "chat"
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-indigo-600 hover:bg-white/60"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-indigo-600 hover:bg-white/60"
                   }`}
               >
                 <Bot className="w-3.5 h-3.5" />
@@ -1250,8 +1233,8 @@ export default function CVEditor() {
                     <div
                       key={section.id}
                       className={`inline-flex items-center rounded-lg transition-all ${isActive
-                          ? "bg-white text-neutral-900 shadow-xs font-semibold"
-                          : "text-neutral-600 hover:text-neutral-900 hover:bg-white/50"
+                        ? "bg-white text-neutral-900 shadow-xs font-semibold"
+                        : "text-neutral-600 hover:text-neutral-900 hover:bg-white/50"
                         }`}
                     >
                       <button
@@ -1264,8 +1247,8 @@ export default function CVEditor() {
                         {count > 0 && (
                           <span
                             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isActive
-                                ? "bg-neutral-100 text-neutral-900"
-                                : "bg-neutral-300/70 text-neutral-700"
+                              ? "bg-neutral-100 text-neutral-900"
+                              : "bg-neutral-300/70 text-neutral-700"
                               }`}
                           >
                             {count}
@@ -1477,155 +1460,35 @@ export default function CVEditor() {
       </div>
 
       {/* Career AI & Feature Modals */}
-      <ATSScoreModal
-        cvId={cvIdNum}
-        isOpen={showATSModal}
-        onClose={() => setShowATSModal(false)}
-        defaultRole={cvData.cv.targetRole || cvData.cv.title}
-      />
-
-      <HRScreeningModal
-        isOpen={showHRScreeningModal}
-        onClose={() => setShowHRScreeningModal(false)}
-        cvData={displayData}
-      />
-
-      <WhatsAppPitchModal
-        isOpen={showWAPitchModal}
-        onClose={() => setShowWAPitchModal(false)}
-        cvData={displayData}
-      />
-
-      <CoverLetterModal
-        cvId={cvIdNum}
-        isOpen={showCoverLetterModal}
-        onClose={() => setShowCoverLetterModal(false)}
-        defaultRole={cvData.cv.targetRole || cvData.cv.title}
+      <CVEditorModals
+        cvIdNum={cvIdNum}
         cvData={cvData}
-      />
-
-      <InterviewPrepModal
-        cvId={cvIdNum}
-        isOpen={showInterviewModal}
-        onClose={() => setShowInterviewModal(false)}
-        defaultRole={cvData.cv.targetRole || cvData.cv.title}
-      />
-
-      <TranslateCVModal
-        cvId={cvIdNum}
-        isOpen={showTranslateModal}
-        onClose={() => setShowTranslateModal(false)}
-        currentTitle={cvData.cv.title}
-      />
-
-      <SharePublicModal
-        cvId={cvIdNum}
-        isOpen={showShareModal}
-        onClose={() => setShowShareModal(false)}
-        isPublic={cvData.cv.isPublic}
-        shareSlug={cvData.cv.shareSlug}
-        viewsCount={cvData.cv.viewsCount}
-      />
-
-      <StyleCustomizerModal
-        cvId={cvIdNum}
-        isOpen={showStyleModal}
-        onClose={() => setShowStyleModal(false)}
-        currentAccent={cvData.cv.accentColor}
-        currentFont={cvData.cv.fontFamily}
-        onStyleChange={style => {
-          setPreviewData(prev =>
-            prev
-              ? {
-                ...prev,
-                cv: {
-                  ...prev.cv,
-                  ...(style.accentColor ? { accentColor: style.accentColor } : {}),
-                  ...(style.fontFamily ? { fontFamily: style.fontFamily } : {}),
-                },
-              }
-              : prev
-          );
-        }}
-      />
-
-      <GrammarCheckModal
-        cvId={cvIdNum}
-        isOpen={showGrammarModal}
-        onClose={() => setShowGrammarModal(false)}
-      />
-
-      <EmailDraftModal
-        isOpen={showEmailDraftModal}
-        onClose={() => setShowEmailDraftModal(false)}
-        cvData={cvData}
-      />
-
-      <JobTrackerModal
-        isOpen={showJobTrackerModal}
-        onClose={() => setShowJobTrackerModal(false)}
-        defaultCvId={cvIdNum}
-      />
-
-      <DocumentChecklistModal
-        isOpen={showChecklistModal}
-        onClose={() => setShowChecklistModal(false)}
-        cvId={cvIdNum}
-        onBackupCV={handleBackupCV}
-      />
-
-      <SalaryBenchmarkModal
-        isOpen={showSalaryModal}
-        onClose={() => setShowSalaryModal(false)}
-        defaultRole={cvData.cv.targetRole || ""}
-        defaultLocation={cvData.personalInfo?.location || "Indonesia"}
-      />
-
-      <CareerPitchModal
-        isOpen={showPitchModal}
-        onClose={() => setShowPitchModal(false)}
-        cvId={cvIdNum}
-        candidateName={cvData.personalInfo?.fullName || "Kandidat"}
-      />
-
-      <TemplateGalleryModal
-        isOpen={showGalleryModal}
-        onClose={() => setShowGalleryModal(false)}
-        currentTemplate={template}
-        onSelectTemplate={(newTemplate) => {
-          setTemplate(newTemplate);
-          updateCVMutation.mutate({
-            cvId: cvIdNum,
-            template: newTemplate,
-          });
-          toast.success(`Template berhasil diubah ke: ${newTemplate}`);
-        }}
-      />
-
-      <JobMatcherModal
-        isOpen={showJobMatcherModal}
-        onClose={() => setShowJobMatcherModal(false)}
-        cvId={cvIdNum}
-        defaultRole={cvData.cv.targetRole || cvData.cv.title}
-      />
-
-      <DuplicateCVModal
-        isOpen={showDuplicateModal}
-        onClose={() => setShowDuplicateModal(false)}
-        cvId={cvIdNum}
-        currentTitle={cvData.cv.title || "CV"}
-        currentTargetRole={cvData.cv.targetRole}
-      />
-
-      <CVSnapshotModal
-        cvId={cvIdNum}
-        isOpen={showSnapshotModal}
-        onClose={() => setShowSnapshotModal(false)}
-        currentCVData={displayData}
-        onRestoreSuccess={() => {
-          refetchFullCV();
-          toast.success(t("snapshot.restored_toast", "Data CV berhasil dipulihkan!"));
-        }}
+        displayData={displayData}
+        template={template}
+        setTemplate={setTemplate}
+        setPreviewData={setPreviewData}
+        updateCVMutation={updateCVMutation}
+        handleBackupCV={handleBackupCV}
+        refetchFullCV={refetchFullCV}
+        t={t}
+        showATSModal={showATSModal} setShowATSModal={setShowATSModal}
+        showHRScreeningModal={showHRScreeningModal} setShowHRScreeningModal={setShowHRScreeningModal}
+        showWAPitchModal={showWAPitchModal} setShowWAPitchModal={setShowWAPitchModal}
+        showCoverLetterModal={showCoverLetterModal} setShowCoverLetterModal={setShowCoverLetterModal}
+        showInterviewModal={showInterviewModal} setShowInterviewModal={setShowInterviewModal}
+        showTranslateModal={showTranslateModal} setShowTranslateModal={setShowTranslateModal}
+        showShareModal={showShareModal} setShowShareModal={setShowShareModal}
+        showStyleModal={showStyleModal} setShowStyleModal={setShowStyleModal}
+        showGrammarModal={showGrammarModal} setShowGrammarModal={setShowGrammarModal}
+        showEmailDraftModal={showEmailDraftModal} setShowEmailDraftModal={setShowEmailDraftModal}
+        showJobTrackerModal={showJobTrackerModal} setShowJobTrackerModal={setShowJobTrackerModal}
+        showChecklistModal={showChecklistModal} setShowChecklistModal={setShowChecklistModal}
+        showSalaryModal={showSalaryModal} setShowSalaryModal={setShowSalaryModal}
+        showPitchModal={showPitchModal} setShowPitchModal={setShowPitchModal}
+        showGalleryModal={showGalleryModal} setShowGalleryModal={setShowGalleryModal}
+        showJobMatcherModal={showJobMatcherModal} setShowJobMatcherModal={setShowJobMatcherModal}
+        showDuplicateModal={showDuplicateModal} setShowDuplicateModal={setShowDuplicateModal}
+        showSnapshotModal={showSnapshotModal} setShowSnapshotModal={setShowSnapshotModal}
       />
 
       {/* Mobile Sticky Floating Navigation & Quick Action Bar */}

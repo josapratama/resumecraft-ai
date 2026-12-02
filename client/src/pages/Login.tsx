@@ -50,7 +50,9 @@ export default function Login() {
 
   const handleAuthHubLogin = () => {
     if (!authHubConfig) return;
-    const state = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    const stateBytes = new Uint8Array(24);
+    crypto.getRandomValues(stateBytes);
+    const state = Array.from(stateBytes, (b) => b.toString(16).padStart(2, "0")).join("");
     sessionStorage.setItem("authhub_sso_state", state);
     const params = new URLSearchParams({
       client_id: authHubConfig.client_id,
@@ -73,8 +75,8 @@ export default function Login() {
       toast.error(t("auth.valid_user_len", "Username minimal 3 karakter"));
       return;
     }
-    if (password.length < 6) {
-      toast.error(t("auth.valid_pass_len", "Password minimal 6 karakter"));
+    if (password.length < 8) {
+      toast.error(t("auth.valid_pass_len", "Password minimal 8 karakter"));
       return;
     }
 
@@ -355,7 +357,7 @@ export default function Login() {
                     {t("auth.password_label", "Kata Sandi")}
                   </Label>
                   {mode === "login" && (
-                    <span className="text-[11px] text-neutral-400">Min. 6 Karakter</span>
+                    <span className="text-[11px] text-neutral-400">Min. 8 Karakter</span>
                   )}
                 </div>
                 <div className="relative mt-1.5">
@@ -364,11 +366,11 @@ export default function Login() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === "register" ? "Minimal 6 karakter" : "••••••••"}
+                    placeholder={mode === "register" ? "Minimal 8 karakter" : "••••••••"}
                     className="pl-10 h-11 border-neutral-300 focus:border-neutral-900 rounded-xl text-sm"
                     autoComplete={mode === "login" ? "current-password" : "new-password"}
                     required
-                    minLength={mode === "register" ? 6 : undefined}
+                    minLength={mode === "register" ? 8 : undefined}
                   />
                 </div>
               </div>

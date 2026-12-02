@@ -27,6 +27,25 @@ const requireUser = t.middleware(async opts => {
 
 export const protectedProcedure = t.procedure.use(requireUser);
 
+// Per-user limit for expensive (paid LLM) procedures: 30 calls / minute.
+const aiBuckets = new Map<number, { count: number; resetAt: number }>();
+const AI_MAX = Number(process.env.AI_RATE_LIMIT_PER_MIN || 30);
+const aiRateLimit = t.middleware(async ({ ctx, next }) => {
+  const id = (ctx.user as { id: number }).id;
+  const now = Date.now();
+  const b = aiBuckets.get(id);
+  if (!b || b.resetAt <= now) {
+    aiBuckets.set(id, { count: 1, resetAt: now + 60_000 });
+  } else if (++b.count > AI_MAX) {
+    throw new TRPCError({
+      code: "TOO_MANY_REQUESTS",
+      message: "Terlalu banyak permintaan AI. Coba lagi sebentar lagi.",
+    });
+  }
+  return next();
+});
+export const aiProcedure = protectedProcedure.use(aiRateLimit);
+
 export const adminProcedure = t.procedure.use(
   t.middleware(async opts => {
     const { ctx, next } = opts;

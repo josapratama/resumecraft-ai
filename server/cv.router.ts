@@ -1,6 +1,35 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+
+// Public view counting dedupe: one count per ip+cvId per 30 minutes (in-memory).
+const EMPTY_PERSONAL_INFO = {
+  id: 0,
+  cvId: 0,
+  fullName: null,
+  email: null,
+  phone: null,
+  location: null,
+  professionalSummary: null,
+  photoUrl: null,
+  createdAt: new Date(0),
+  updatedAt: new Date(0),
+};
+const VIEW_WINDOW_MS = 30 * 60 * 1000;
+const recentViews = new Map<string, number>();
+function shouldCountView(ip: string, cvId: number): boolean {
+  const now = Date.now();
+  if (recentViews.size > 10_000) {
+    recentViews.forEach((t, k) => {
+      if (now - t > VIEW_WINDOW_MS) recentViews.delete(k);
+    });
+  }
+  const key = `${ip}:${cvId}`;
+  const last = recentViews.get(key);
+  if (last !== undefined && now - last < VIEW_WINDOW_MS) return false;
+  recentViews.set(key, now);
+  return true;
+}
 import {
   createCV,
   getCVsByUserId,
@@ -52,6 +81,7 @@ import {
   reorderCustomSections,
   getCVByShareSlug,
   incrementCVViews,
+  getPersonalInfo,
   getCoverLetterByCvId,
   saveCoverLetter,
   deleteCoverLetter,
@@ -812,7 +842,7 @@ export const cvRouter = router({
 
   getPublic: publicProcedure
     .input(z.object({ identifier: z.string().trim() }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       let cv = null;
       const numericId = parseInt(input.identifier, 10);
       if (!isNaN(numericId) && String(numericId) === input.identifier) {
@@ -828,8 +858,11 @@ export const cvRouter = router({
         });
       }
 
-      // Increment views count silently
-      incrementCVViews(cv.id).catch(() => {});
+      // Increment views count silently (deduped per ip+cv within 30 min)
+      const ip = ctx.req?.ip || ctx.req?.socket?.remoteAddress || "unknown";
+      if (shouldCountView(ip, cv.id)) {
+        incrementCVViews(cv.id).catch(() => {});
+      }
 
       const [
         personalInfo,
@@ -841,7 +874,7 @@ export const cvRouter = router({
         langs,
         customs,
       ] = await Promise.all([
-        getOrCreatePersonalInfo(cv.id),
+        getPersonalInfo(cv.id).then(p => p ?? EMPTY_PERSONAL_INFO),
         getWorkExperiences(cv.id),
         getEducations(cv.id),
         getSkills(cv.id),

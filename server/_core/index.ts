@@ -34,14 +34,24 @@ async function startServer() {
 
   const server = createServer(app);
 
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.disable("x-powered-by");
+  app.use((_req, res, next) => {
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    next();
+  });
+  app.use(express.json({ limit: "20mb" }));
+  app.use(express.urlencoded({ limit: "20mb", extended: true }));
 
   // Auto-run DB migrations before registering services
   try {
     await runMigrations();
   } catch (err) {
     console.error("[Database] Migration error during startup:", err);
+    if (process.env.NODE_ENV === "production") {
+      console.error("[Database] Refusing to start in production after failed migration.");
+      process.exit(1);
+    }
   }
 
   registerStorageProxy(app);

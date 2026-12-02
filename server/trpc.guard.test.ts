@@ -27,6 +27,7 @@ const SAMPLE_USER: User = {
   createdAt: new Date(),
   updatedAt: new Date(),
   lastSignedIn: new Date(),
+  tokenVersion: 0,
 };
 
 describe("protectedProcedure guard", () => {

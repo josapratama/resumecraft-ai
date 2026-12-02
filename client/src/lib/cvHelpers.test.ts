@@ -7,6 +7,7 @@ import {
 } from "./cvFormatters";
 import { analyzeKeywordGap, extractKeywords, suggestBulletDrafts } from "./atsKeywordGap";
 import { buildJobTrackerCsv } from "./jobTrackerCsv";
+import { getInitialCoverLetterData } from "../components/CoverLetter/coverLetterHelpers";
 
 describe("cvFormatters", () => {
   it("formats education titles cleanly", () => {
@@ -58,5 +59,14 @@ describe("jobTrackerCsv", () => {
     ]);
     expect(csv).toContain("Perusahaan,Posisi,Status");
     expect(csv).toContain('"PT ""Maju"", Tbk",Frontend Engineer,interview');
+  });
+});
+
+describe("coverLetterHelpers", () => {
+  it("builds initial cover letter data with defaults", () => {
+    const data = getInitialCoverLetterData(undefined, "Software Engineer");
+    expect(data.targetRole).toBe("Software Engineer");
+    expect(data.subject).toContain("Software Engineer");
+    expect(data.attachments.length).toBeGreaterThan(0);
   });
 });

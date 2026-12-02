@@ -906,5 +906,49 @@
     "stt_unsupported": "Speech-to-Text is not supported on this browser. Please use Chrome or Edge.",
     "mic_active": "Please speak now... Microphone is listening.",
     "transcribed": "Speech transcribed to text successfully!"
+  },
+  "common": {
+    "loading_page": "Loading page...",
+    "loading_ai": "Loading AI Assistant..."
+  },
+  "ats": {
+    "live_gap_title": "Live Keyword Gap Preview",
+    "live_gap_match": "{matched}/{total} matched ({pct}%)",
+    "bullet_drafts_label": "Suggested Experience Bullets (Click to copy):",
+    "insert_btn": "+ Insert",
+    "bullet_copied": "Suggested bullet copied to clipboard!",
+    "bullet_inserted": "Bullet added to {role}!",
+    "bullet_insert_failed": "Failed to insert bullet:",
+    "hard_skills": "Hard Skills & Tools",
+    "exp_alignment": "Experience Alignment",
+    "format_headings": "Section Format & Headings",
+    "keyword_density": "Job Keyword Density",
+    "none_detected": "None detected"
+  },
+  "share_modal": {
+    "total_views": "Total Views",
+    "views_unit": "{count} views",
+    "link_status": "Link Status",
+    "status_active": "Public & Active"
+  },
+  "job_tracker": {
+    "export_csv": "CSV",
+    "export_csv_title": "Download job applications as CSV",
+    "export_csv_toast": "Applications exported to job-tracker.csv!"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Learn why ResumeCraft AI is built to help you win modern hiring processes.",
+    "q1": "What is an ATS and why do standard CVs often get rejected?",
+    "a1": "An ATS (Applicant Tracking System) is software used by recruiters to automatically parse and filter thousands of resumes. Templates with nested tables, fragmented icons, or heavy graphic layouts often fail ATS parsing before a human ever sees them.",
+    "q2": "Are ResumeCraft AI templates truly ATS-friendly?",
+    "a2": "Yes, 100%. All 29 templates in ResumeCraft AI use semantic HTML/CSS text-stream hierarchy that parses cleanly across Workday, Greenhouse, Lever, Taleo, and Jobstreet.",
+    "q3": "Is PDF export free and watermark-free?",
+    "a3": "Yes, you can download high-resolution PDF and Microsoft Word (.docx) files for free with zero watermarks.",
+    "q4": "How does the Visual Page-Break Guide work?",
+    "a4": "In the editor studio, page-break guides (A4 and Letter) automatically measure your content height so you can keep your CV cleanly within 1 or 2 pages.",
+    "q5": "Is my personal data secure and encrypted?",
+    "a5": "Your privacy and data security are our top priority. All CV data is stored securely with modern encryption and is never sold to third parties."
   }
 }

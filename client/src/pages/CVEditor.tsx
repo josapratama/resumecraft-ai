@@ -1411,7 +1411,7 @@ export default function CVEditor() {
                   </Button>
                 </div>
 
-                <Suspense fallback={<div className="p-4 text-xs text-neutral-500">Memuat AI Assistant...</div>}>
+                <Suspense fallback={<div className="p-4 text-xs text-neutral-500">{t("common.loading_ai", "Memuat AI Assistant...")}</div>}>
                   <AIChatBox
                     messages={chatMessages}
                     onSendMessage={handleSendChatMessage}

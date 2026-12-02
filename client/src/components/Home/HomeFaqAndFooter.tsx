@@ -39,13 +39,13 @@ export default function HomeFaqAndFooter({ navigate, t }: HomeFaqAndFooterProps)
       <section id="faq" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-3">
           <Badge className="bg-neutral-800 text-neutral-300 font-bold uppercase text-[10px]">
-            Tanya Jawab
+            {t("faq.badge", "Tanya Jawab")}
           </Badge>
           <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            Pertanyaan yang Sering Diajukan
+            {t("faq.title", "Pertanyaan yang Sering Diajukan")}
           </h2>
           <p className="text-sm text-neutral-400">
-            Pelajari mengapa ResumeCraft AI dirancang khusus untuk memenangkan persaingan karir modern.
+            {t("faq.subtitle", "Pelajari mengapa ResumeCraft AI dirancang khusus untuk memenangkan persaingan karir modern.")}
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function HomeFaqAndFooter({ navigate, t }: HomeFaqAndFooterProps)
                 onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
                 className="w-full p-5 text-left flex items-center justify-between text-sm sm:text-base font-bold text-white hover:text-red-400 transition-colors"
               >
-                <span>{faq.q}</span>
+                <span>{t(`faq.q${idx + 1}`, faq.q)}</span>
                 <ChevronDown
                   className={`w-4 h-4 text-neutral-400 transition-transform duration-200 shrink-0 ml-4 ${
                     openFaq === idx ? "rotate-180 text-white" : ""
@@ -68,7 +68,7 @@ export default function HomeFaqAndFooter({ navigate, t }: HomeFaqAndFooterProps)
               </button>
               {openFaq === idx && (
                 <div className="px-5 pb-5 text-xs sm:text-sm text-neutral-400 leading-relaxed border-t border-neutral-800/80 pt-3">
-                  {faq.a}
+                  {t(`faq.a${idx + 1}`, faq.a)}
                 </div>
               )}
             </div>

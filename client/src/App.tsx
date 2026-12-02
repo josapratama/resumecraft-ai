@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { I18nProvider } from "./lib/i18n";
+import { I18nProvider, useI18n } from "./lib/i18n";
 
 const Home = lazy(() => import("./pages/Home"));
 const CVEditor = lazy(() => import("./pages/CVEditor"));
@@ -13,15 +13,18 @@ const PublicCV = lazy(() => import("./pages/PublicCV"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
+function RouteFallback() {
+  const { t } = useI18n();
+  return (
+    <div className="min-h-screen flex items-center justify-center text-sm text-neutral-500">
+      {t("common.loading_page", "Memuat halaman...")}
+    </div>
+  );
+}
+
 function Router() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center text-sm text-neutral-500">
-          Memuat halaman...
-        </div>
-      }
-    >
+    <Suspense fallback={<RouteFallback />}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/login" component={Login} />

@@ -107,11 +107,16 @@ export default function ATSScoreModal({
 
   const appendWorkBulletMutation = trpc.cv.workExperience.update.useMutation({
     onSuccess: () => {
-      toast.success(`Poin ditambahkan ke ${latestWorkExp?.jobTitle || "Pengalaman Kerja"}!`);
+      toast.success(
+        t("ats.bullet_inserted", "Poin ditambahkan ke {role}!").replace(
+          "{role}",
+          latestWorkExp?.jobTitle || "Pengalaman Kerja"
+        )
+      );
       utils.cv.loadFull.invalidate({ cvId });
     },
     onError: (err: any) => {
-      toast.error(`Gagal menyisipkan poin: ${err.message}`);
+      toast.error(`${t("ats.bullet_insert_failed", "Gagal menyisipkan poin:")} ${err.message}`);
     },
   });
 
@@ -338,9 +343,12 @@ export default function ATSScoreModal({
               {liveGap.totalKeywords > 0 && cvTextParts.length > 0 && (
                 <div className="mt-2.5 p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-semibold">
-                    <span className="text-neutral-700">Live Keyword Gap Preview</span>
+                    <span className="text-neutral-700">{t("ats.live_gap_title", "Live Keyword Gap Preview")}</span>
                     <span className={liveGap.matchPct >= 60 ? "text-emerald-600" : "text-amber-600"}>
-                      {liveGap.matched.length}/{liveGap.totalKeywords} cocok ({liveGap.matchPct}%)
+                      {t("ats.live_gap_match", "{matched}/{total} cocok ({pct}%)")
+                        .replace("{matched}", String(liveGap.matched.length))
+                        .replace("{total}", String(liveGap.totalKeywords))
+                        .replace("{pct}", String(liveGap.matchPct))}
                     </span>
                   </div>
                   {liveGap.missing.length > 0 && (
@@ -362,7 +370,7 @@ export default function ATSScoreModal({
                       </div>
                       <div className="pt-1.5 border-t border-neutral-200/80 space-y-1">
                         <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-wide">
-                          Saran Poin Pengalaman (Klik untuk salin):
+                          {t("ats.bullet_drafts_label", "Saran Poin Pengalaman (Klik untuk salin):")}
                         </p>
                         {suggestBulletDrafts(liveGap.missing, targetRole).map((draft, idx) => (
                           <div
@@ -373,10 +381,10 @@ export default function ATSScoreModal({
                               type="button"
                               onClick={() => {
                                 navigator.clipboard?.writeText(draft);
-                                toast.success("Saran poin pengalaman disalin ke clipboard!");
+                                toast.success(t("ats.bullet_copied", "Saran poin pengalaman disalin ke clipboard!"));
                               }}
                               className="text-left hover:text-indigo-700 transition-colors flex-1"
-                              title="Klik untuk salin ke clipboard"
+                              title={t("actions.copy", "Salin")}
                             >
                               • {draft}
                             </button>
@@ -386,9 +394,9 @@ export default function ATSScoreModal({
                                 onClick={() => handleInsertBullet(draft)}
                                 disabled={appendWorkBulletMutation.isPending}
                                 className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100"
-                                title={`Sisipkan ke ${latestWorkExp.jobTitle}`}
+                                title={latestWorkExp.jobTitle}
                               >
-                                + Sisipkan
+                                {t("ats.insert_btn", "+ Sisipkan")}
                               </button>
                             )}
                           </div>
@@ -451,7 +459,7 @@ export default function ATSScoreModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3.5 border border-neutral-200 rounded-xl bg-white space-y-1.5 shadow-2xs">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-neutral-600">Hard Skills & Tools</span>
+                  <span className="text-neutral-600">{t("ats.hard_skills", "Hard Skills & Tools")}</span>
                   <span className="text-neutral-900 font-bold">{result.breakdown?.hardSkills ?? 0}%</span>
                 </div>
                 <Progress value={result.breakdown?.hardSkills ?? 0} className="h-1.5" />
@@ -459,7 +467,7 @@ export default function ATSScoreModal({
 
               <div className="p-3.5 border border-neutral-200 rounded-xl bg-white space-y-1.5 shadow-2xs">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-neutral-600">Experience Alignment</span>
+                  <span className="text-neutral-600">{t("ats.exp_alignment", "Experience Alignment")}</span>
                   <span className="text-neutral-900 font-bold">{result.breakdown?.experienceMatch ?? 0}%</span>
                 </div>
                 <Progress value={result.breakdown?.experienceMatch ?? 0} className="h-1.5" />
@@ -467,7 +475,7 @@ export default function ATSScoreModal({
 
               <div className="p-3.5 border border-neutral-200 rounded-xl bg-white space-y-1.5 shadow-2xs">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-neutral-600">Section Format & Headings</span>
+                  <span className="text-neutral-600">{t("ats.format_headings", "Section Format & Headings")}</span>
                   <span className="text-neutral-900 font-bold">{result.breakdown?.structureAndFormat ?? 0}%</span>
                 </div>
                 <Progress value={result.breakdown?.structureAndFormat ?? 0} className="h-1.5" />
@@ -475,7 +483,7 @@ export default function ATSScoreModal({
 
               <div className="p-3.5 border border-neutral-200 rounded-xl bg-white space-y-1.5 shadow-2xs">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-neutral-600">Job Keyword Density</span>
+                  <span className="text-neutral-600">{t("ats.keyword_density", "Job Keyword Density")}</span>
                   <span className="text-neutral-900 font-bold">{result.breakdown?.keywordDensity ?? 0}%</span>
                 </div>
                 <Progress value={result.breakdown?.keywordDensity ?? 0} className="h-1.5" />
@@ -498,7 +506,7 @@ export default function ATSScoreModal({
                     </span>
                   ))}
                   {(!result.matchingKeywords || result.matchingKeywords.length === 0) && (
-                    <span className="text-xs text-neutral-400">None detected</span>
+                    <span className="text-xs text-neutral-400">{t("ats.none_detected", "None detected")}</span>
                   )}
                 </div>
               </div>

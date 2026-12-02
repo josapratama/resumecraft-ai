@@ -218,12 +218,12 @@ export default function JobTrackerModal({
               disabled={applications.length === 0}
               onClick={() => {
                 downloadJobTrackerCsv(applications);
-                toast.success("Daftar lamaran diekspor ke job-tracker.csv!");
+                toast.success(t("job_tracker.export_csv_toast", "Daftar lamaran diekspor ke job-tracker.csv!"));
               }}
               className="text-xs h-8 rounded-xl border-neutral-200"
-              title="Unduh daftar lamaran sebagai CSV"
+              title={t("job_tracker.export_csv_title", "Unduh daftar lamaran sebagai CSV")}
             >
-              CSV
+              {t("job_tracker.export_csv", "CSV")}
             </Button>
             <Button
               size="sm"

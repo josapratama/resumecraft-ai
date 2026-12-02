@@ -906,5 +906,49 @@
     "stt_unsupported": "Fitur Speech-to-Text tidak didukung browser ini. Gunakan Google Chrome atau Edge.",
     "mic_active": "Silakan bicara sekarang... Mikrofon aktif.",
     "transcribed": "Suara berhasil ditranskripsikan ke teks!"
+  },
+  "common": {
+    "loading_page": "Memuat halaman...",
+    "loading_ai": "Memuat AI Assistant..."
+  },
+  "ats": {
+    "live_gap_title": "Pratinjau Kesenjangan Kata Kunci",
+    "live_gap_match": "{matched}/{total} cocok ({pct}%)",
+    "bullet_drafts_label": "Saran Poin Pengalaman (Klik untuk salin):",
+    "insert_btn": "+ Sisipkan",
+    "bullet_copied": "Saran poin pengalaman disalin ke clipboard!",
+    "bullet_inserted": "Poin ditambahkan ke {role}!",
+    "bullet_insert_failed": "Gagal menyisipkan poin:",
+    "hard_skills": "Hard Skills & Tools",
+    "exp_alignment": "Kesesuaian Pengalaman",
+    "format_headings": "Struktur & Format ATS",
+    "keyword_density": "Kepadatan Kata Kunci",
+    "none_detected": "Tidak ada yang terdeteksi"
+  },
+  "share_modal": {
+    "total_views": "Total Kunjungan",
+    "views_unit": "{count} views",
+    "link_status": "Status Tautan",
+    "status_active": "Publik & Aktif"
+  },
+  "job_tracker": {
+    "export_csv": "CSV",
+    "export_csv_title": "Unduh daftar lamaran sebagai CSV",
+    "export_csv_toast": "Daftar lamaran diekspor ke job-tracker.csv!"
+  },
+  "faq": {
+    "badge": "Tanya Jawab",
+    "title": "Pertanyaan yang Sering Diajukan",
+    "subtitle": "Pelajari mengapa ResumeCraft AI dirancang khusus untuk memenangkan persaingan karir modern.",
+    "q1": "Apa itu sistem ATS dan mengapa CV biasa sering gagal lolos?",
+    "a1": "ATS (Applicant Tracking System) adalah perangkat lunak yang digunakan HRD perusahaan untuk menyaring dan membaca ribuan berkas pelamar secara otomatis. Template dengan tabel bertingkat, ikon terpisah, atau layout grafis berantakan di Canva seringkali tidak terbaca oleh ATS sehingga pelamar langsung tereliminasi sebelum dilihat oleh manusia.",
+    "q2": "Apakah format ResumeCraft AI benar-benar lolos screening ATS?",
+    "a2": "Ya, 100%. Setiap dari 29 template di ResumeCraft AI dibangun menggunakan struktur hierarki semantik HTML/CSS standar teks stream yang dapat diurai (parsed) dengan sempurna oleh mesin ATS seperti Workday, Greenhouse, Lever, Taleo, dan Jobstreet.",
+    "q3": "Apakah ekspor PDF di ResumeCraft AI gratis dan tanpa watermark?",
+    "a3": "Benar, Anda dapat mengunduh file PDF beresolusi tinggi maupun dokumen Microsoft Word (.docx) secara gratis tanpa watermark apapun selamanya.",
+    "q4": "Bagaimana cara kerja fitur Visual Page-Break Guide (Garis Batas Cetak)?",
+    "a4": "Di studio editor, terdapat garis penanda batas halaman kertas fisik (A4 maupun Letter) yang otomatis mengukur tinggi konten Anda. Anda bisa memantau apakah isi CV muat dalam 1 halaman atau 2 halaman agar tidak ada teks yang terpotong canggung saat dicetak oleh HRD.",
+    "q5": "Apakah data pribadi saya aman dan terenkripsi?",
+    "a5": "Keamanan dan privasi data Anda adalah prioritas utama kami. Seluruh data CV tersimpan di server aman dengan enkripsi modern dan tidak pernah diperjualbelikan kepada pihak ketiga manapun."
   }
 }

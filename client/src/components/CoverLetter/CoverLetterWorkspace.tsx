@@ -11,8 +11,7 @@ import { ACCENT_COLORS, getInitialCoverLetterData } from "./coverLetterHelpers";
 import { COVER_LETTER_TEMPLATE_COMPONENTS } from "./templates";
 import { exportCoverLetterToPDF, exportBundleToPDF } from "./exportCoverLetterPDF";
 import { exportCoverLetterToDOCX } from "./exportCoverLetterDOCX";
-import { SignaturePadModal } from "./SignaturePadModal";
-import CoverLetterGrammarModal from "./CoverLetterGrammarModal";
+import CoverLetterMobileAndModals from "./CoverLetterMobileAndModals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -1517,91 +1516,18 @@ Hormat saya,
         </main>
       </div>
 
-      {/* Mobile Sticky Floating Navigation & Quick Action Bar */}
-      <div className="md:hidden fixed bottom-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/80 shadow-2xl rounded-full p-1.5 flex items-center gap-2">
-          {mobileTab === "editor" ? (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileTab("preview");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>{t("cover_letter.btn_preview_mobile", "Lihat Surat A4")}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileTab("editor");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-full text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>{t("cover_letter.btn_edit_mobile", "Sunting Surat")}</span>
-            </button>
-          )}
-
-          {/* Quick PDF Download */}
-          <button
-            type="button"
-            onClick={handleExportPDF}
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-            title="Download PDF Surat Lamaran"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>PDF</span>
-          </button>
-
-          {/* Quick WhatsApp Pitch Copy */}
-          <button
-            type="button"
-            onClick={handleCopyWhatsAppText}
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-700/90 hover:bg-emerald-600 text-white rounded-full text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-            title="Salin Format WhatsApp HRD"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>WA</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Interactive Digital Signature Drawing / Upload Modal */}
-      <SignaturePadModal
-        isOpen={isSignatureModalOpen}
-        onClose={() => setIsSignatureModalOpen(false)}
-        initialSignature={letterData.signatureDataUrl}
-        fullName={letterData.fullName}
-        onSave={(dataUrl, type) => {
-          setLetterData(prev => ({
-            ...prev,
-            includeSignature: true,
-            signatureDataUrl: dataUrl,
-            signatureType: type,
-          }));
-          toast.success("Tanda tangan digital berhasil diterapkan!");
-        }}
-      />
-
-      {/* AI Cover Letter EYD & Politeness Checker Modal */}
-      <CoverLetterGrammarModal
-        isOpen={showGrammarModal}
-        onClose={() => setShowGrammarModal(false)}
-        fullLetterText={
-          letterData.fullLetterText ||
-          `${letterData.salutation}\n\n${letterData.opening}\n\n${letterData.body}\n\n${letterData.closing}`
-        }
-        onApplyPolished={polished => {
-          setLetterData(prev => ({
-            ...prev,
-            body: polished,
-            fullLetterText: polished,
-          }));
-        }}
+      <CoverLetterMobileAndModals
+        mobileTab={mobileTab}
+        setMobileTab={setMobileTab}
+        handleExportPDF={handleExportPDF}
+        handleCopyWhatsAppText={handleCopyWhatsAppText}
+        isSignatureModalOpen={isSignatureModalOpen}
+        setIsSignatureModalOpen={setIsSignatureModalOpen}
+        showGrammarModal={showGrammarModal}
+        setShowGrammarModal={setShowGrammarModal}
+        letterData={letterData}
+        setLetterData={setLetterData}
+        t={t}
       />
     </div>
   );

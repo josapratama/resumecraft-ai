@@ -831,7 +831,7 @@ Return a VALID JSON object ONLY matching this structure:
     { "degree": "...", "field": "...", "school": "...", "location": "...", "graduationDate": "...", "description": "..." }
   ],
   "skills": [
-    { "category": "...", "skillName": "...", "proficiency": "..." }
+    { "category": "...", "skillName": "...", "proficiency": "beginner|intermediate|advanced|expert|null (KEEP exact English enum key, do NOT translate)" }
   ],
   "projects": [
     { "projectName": "...", "description": "...", "technologies": "...", "link": "..." }

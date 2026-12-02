@@ -1189,6 +1189,25 @@ function safeStr(val: any, maxLen = 250): string | null {
   return s.length > maxLen ? s.slice(0, maxLen) : s;
 }
 
+const VALID_SKILL_PROFICIENCIES = ["beginner", "intermediate", "advanced", "expert"] as const;
+type SkillProficiency = (typeof VALID_SKILL_PROFICIENCIES)[number];
+
+/**
+ * Normalizes localized or free-text skill proficiency labels to the DB enum.
+ */
+function normalizeSkillProficiency(val?: string | null): SkillProficiency | null {
+  if (!val || typeof val !== "string") return null;
+  const v = val.trim().toLowerCase();
+  if ((VALID_SKILL_PROFICIENCIES as readonly string[]).includes(v)) {
+    return v as SkillProficiency;
+  }
+  if (/pemula|dasar|basic|novice|elementary|entry/.test(v)) return "beginner";
+  if (/menengah|sedang|madya|moderate|competent|working/.test(v)) return "intermediate";
+  if (/mahir|lanjut|tinggi|proficient|upper|strong/.test(v)) return "advanced";
+  if (/ahli|pakar|master|native|fluent|specialist/.test(v)) return "expert";
+  return null;
+}
+
 export async function bulkCreateCVFromParsedData(
   userId: number,
   title: string,
@@ -1269,7 +1288,7 @@ export async function bulkCreateCVFromParsedData(
           position: i,
           category: safeStr(s.category, 250) || "General",
           skillName: safeStr(s.skillName, 250) || "Skill",
-          proficiency: s.proficiency ?? null,
+          proficiency: normalizeSkillProficiency(s.proficiency),
         });
       }
     }

@@ -325,7 +325,7 @@ export default function Login() {
                     <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Contoh: Pratama Saputra"
+                      placeholder="Contoh: Budi Santoso"
                       className="pl-10 h-11 border-neutral-300 focus:border-neutral-900 rounded-xl text-sm"
                       autoComplete="name"
                     />

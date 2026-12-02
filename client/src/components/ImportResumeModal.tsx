@@ -48,7 +48,7 @@ export default function ImportResumeModal({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileBase64, setFileBase64] = useState<string>("");
   const [targetUrl, setTargetUrl] = useState(
-    initialUrl || "https://irma-iryani.josapratama.com/"
+    initialUrl || ""
   );
   const [rawText, setRawText] = useState("");
   const [cvTitle, setCvTitle] = useState("");
@@ -378,7 +378,7 @@ export default function ImportResumeModal({
                       <Input
                         id="portfolioUrl"
                         type="url"
-                        placeholder="https://irma-iryani.josapratama.com/"
+                        placeholder="https://portfolio.example.com/"
                         value={targetUrl}
                         onChange={e => setTargetUrl(e.target.value)}
                         className="pl-9 font-mono text-sm"
@@ -392,10 +392,10 @@ export default function ImportResumeModal({
                     <span className="text-xs text-gray-500 font-medium">{t("import_modal.quick_example", "Contoh cepat:")}</span>
                     <button
                       type="button"
-                      onClick={() => setTargetUrl("https://irma-iryani.josapratama.com/")}
+                      onClick={() => setTargetUrl("https://portfolio.example.com/")}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                     >
-                      ⚡ Portfolio Irma Iryani
+                      ⚡ Contoh Portfolio
                     </button>
                   </div>
                 </div>
@@ -480,7 +480,7 @@ export default function ImportResumeModal({
                 id="cvTitle"
                 value={cvTitle}
                 onChange={e => setCvTitle(e.target.value)}
-                placeholder={t("import_modal.new_title_ph", "Contoh: CV Irma Iryani - S1 Pendidikan Kimia")}
+                placeholder={t("import_modal.new_title_ph", "Contoh: CV Budi Santoso - Software Engineer")}
               />
             </div>
 

@@ -17,8 +17,8 @@ export function formatEducationTitle(degree?: string | null, field?: string | nu
  * Strips https://, http://, www. and trailing slash.
  * Does NOT truncate by default so printed CVs show the full, usable URL.
  * Examples:
- * formatDisplayUrl("https://josapratama.com") => "josapratama.com"
- * formatDisplayUrl("https://github.com/josapratama/portfolio") => "github.com/josapratama/portfolio"
+ * formatDisplayUrl("https://example.com") => "example.com"
+ * formatDisplayUrl("https://github.com/username/portfolio") => "github.com/username/portfolio"
  */
 export function formatDisplayUrl(url?: string | null, maxLen?: number): string {
   if (!url) return "";

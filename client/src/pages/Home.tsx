@@ -431,11 +431,11 @@ export default function Home() {
                     <div className="flex items-center justify-between pb-4 border-b border-neutral-800">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-black text-base shadow-md">
-                          JS
+                          BS
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-white text-base">Josa Pratama</h3>
+                            <h3 className="font-bold text-white text-base">Budi Santoso</h3>
                             <Badge className="bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] py-0 px-1.5">
                               Terverifikasi
                             </Badge>

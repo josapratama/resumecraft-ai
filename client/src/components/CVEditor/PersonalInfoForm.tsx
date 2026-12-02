@@ -366,7 +366,7 @@ export default function PersonalInfoForm({
               setPortfolioUrl(val);
               onPortfolioUrlChange?.(val);
             }}
-            placeholder={t("personal.portfolio_placeholder", "Contoh: https://linkedin.com/in/nama atau https://irma-iryani.josapratama.com")}
+            placeholder={t("personal.portfolio_placeholder", "Contoh: https://linkedin.com/in/nama atau https://portfolio.example.com")}
             className="mt-1.5 border-neutral-200 focus:border-neutral-900 rounded-xl"
           />
           <div className="flex flex-wrap gap-1.5 mt-2">
@@ -386,7 +386,7 @@ export default function PersonalInfoForm({
               type="button"
               onClick={() => {
                 const nameSlug = (formData.fullName || "profil").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
-                const url = `https://${nameSlug}.josapratama.com`;
+                const url = `https://${nameSlug}.example.com`;
                 setPortfolioUrl(url);
                 onPortfolioUrlChange?.(url);
               }}

@@ -39,7 +39,7 @@ export default function EmailDraftModal({
   cvData,
 }: EmailDraftModalProps) {
   const { t } = useI18n();
-  const applicantName = cvData.personalInfo?.fullName || "Irma Iryani";
+  const applicantName = cvData.personalInfo?.fullName || "Budi Santoso";
   const defaultTarget = cvData.cv.targetRole || "Guru Matematika / Kimia";
 
   const [companyName, setCompanyName] = useState("");
@@ -68,7 +68,7 @@ export default function EmailDraftModal({
     const portfolioUrl =
       cvData.cv.portfolioUrl ||
       cvData.projects?.[0]?.link ||
-      "https://irma-iryani.josapratama.com";
+      "https://portfolio.example.com";
 
     if (language === "en") {
       return `Dear ${recipientName} & Hiring Team at ${compLabel},
@@ -130,7 +130,7 @@ Email: ${email}`;
     const portfolioUrl =
       cvData.cv.portfolioUrl ||
       cvData.projects?.[0]?.link ||
-      "https://irma-iryani.josapratama.com";
+      "https://portfolio.example.com";
 
     return `Selamat pagi/siang Bapak/Ibu ${recipientName} dari ${compLabel}.
 

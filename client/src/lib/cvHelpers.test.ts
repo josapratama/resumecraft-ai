@@ -17,8 +17,8 @@ describe("cvFormatters", () => {
   });
 
   it("formats display URLs and ensures absolute links", () => {
-    expect(formatDisplayUrl("https://www.josapratama.com/")).toBe("josapratama.com");
-    expect(ensureAbsoluteUrl("github.com/josapratama")).toBe("https://github.com/josapratama");
+    expect(formatDisplayUrl("https://www.example.com/")).toBe("example.com");
+    expect(ensureAbsoluteUrl("github.com/username")).toBe("https://github.com/username");
     expect(ensureAbsoluteUrl("mailto:test@example.com")).toBe("mailto:test@example.com");
   });
 

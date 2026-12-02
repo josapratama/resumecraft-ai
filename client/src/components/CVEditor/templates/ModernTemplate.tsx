@@ -23,7 +23,6 @@ export default function ModernTemplate({ cvData }: ModernTemplateProps) {
   const showQr = cvData.cv?.showQrCode !== 0;
   const qrTargetUrl =
     cvData.cv?.portfolioUrl ||
-    (cvData.personalInfo?.fullName?.toLowerCase().includes("irma") ? "https://irma-iryani.josapratama.com" : null) ||
     (cvData.cv?.shareSlug ? `https://resumecraft-ai.josapratama.com/p/${cvData.cv.shareSlug}` : null) ||
     cvData.projects?.find(p => p.link)?.link ||
     null;

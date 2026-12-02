@@ -84,7 +84,7 @@ export default function DuplicateCVModal({
             <Input
               value={newTitle}
               onChange={e => setNewTitle(e.target.value)}
-              placeholder={t("duplicate.new_title_ph", "Contoh: CV Irma Iryani - Guru Kimia")}
+              placeholder={t("duplicate.new_title_ph", "Contoh: CV Siti Rahmawati - Product Designer")}
               className="mt-1 text-xs border-neutral-200 rounded-xl"
               autoFocus
               required

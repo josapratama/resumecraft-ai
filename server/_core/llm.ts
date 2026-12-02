@@ -380,7 +380,8 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
 
   const resolvedMaxTokens = max_tokens ?? maxTokens;
   if (typeof resolvedMaxTokens === "number") {
-    payload.max_tokens = resolvedMaxTokens;
+    // Ensure enough headroom for reasoning/thinking models (e.g. Gemini 2.5/3 via AI Hub)
+    payload.max_tokens = Math.max(resolvedMaxTokens, 2048);
   }
 
   if (thinking) {

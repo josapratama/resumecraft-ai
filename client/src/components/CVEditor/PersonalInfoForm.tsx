@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { Wand2, Circle, User, Mail, Phone, MapPin, Check, Save, Camera, Trash2, Upload, Briefcase, QrCode, Globe, Crop } from "lucide-react";
+import { Wand2, Circle, User, Mail, Phone, MapPin, Check, Save, Camera, Trash2, Upload, Briefcase, QrCode, Globe, Crop, ImagePlus, X } from "lucide-react";
 import AIAssistant from "./AIAssistant";
 import PhotoCropperModal from "./PhotoCropperModal";
 import { toast } from "sonner";
@@ -114,6 +114,29 @@ export default function PersonalInfoForm({
 
   const [rawImageForCrop, setRawImageForCrop] = useState<string>("");
   const [showCropperModal, setShowCropperModal] = useState<boolean>(false);
+  const [summaryPosterImage, setSummaryPosterImage] = useState<string>("");
+
+  const handleSummaryPosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(t("personal.invalid_image_type", "Harap unggah file gambar yang valid (JPG, PNG, WebP)"));
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      toast.error(t("personal.image_too_large", "Ukuran gambar maksimal 6MB"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setSummaryPosterImage(reader.result);
+        toast.success(t("personal.poster_attached", "Gambar lowongan dilampirkan. Klik 'Tingkatkan dengan AI' untuk mencocokkan ringkasan."));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -161,8 +184,8 @@ export default function PersonalInfoForm({
   };
 
   const handleImproveText = () => {
-    if (!formData.professionalSummary.trim()) {
-      toast.error(t("personal.write_summary_first", "Tulis draf ringkasan terlebih dahulu sebelum ditingkatkan dengan AI"));
+    if (!formData.professionalSummary.trim() && !targetRole.trim() && !summaryPosterImage) {
+      toast.error(t("personal.write_summary_first", "Tulis draf ringkasan, isi posisi target, atau lampirkan gambar lowongan terlebih dahulu"));
       return;
     }
     setIsImprovingText(true);
@@ -170,6 +193,8 @@ export default function PersonalInfoForm({
       cvId,
       text: formData.professionalSummary,
       context: "summary",
+      targetRole: targetRole.trim() || undefined,
+      imageUrl: summaryPosterImage || undefined,
     });
   };
 
@@ -414,12 +439,22 @@ export default function PersonalInfoForm({
             <Label className="text-xs font-semibold text-neutral-600 uppercase tracking-wider">
               {t("personal.summary", "Professional Summary")}
             </Label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 h-7 rounded-lg border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 text-xs font-medium transition-colors">
+                <ImagePlus className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{t("personal.attach_job_image", "Gambar Loker")}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleSummaryPosterUpload}
+                  className="hidden"
+                />
+              </label>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleImproveText}
-                disabled={isImprovingText || !formData.professionalSummary.trim()}
+                disabled={isImprovingText || (!formData.professionalSummary.trim() && !targetRole.trim() && !summaryPosterImage)}
                 className="gap-1.5 border-neutral-200 text-neutral-700 hover:bg-neutral-100 text-xs h-7 px-2.5 rounded-lg"
               >
                 {isImprovingText ? (
@@ -438,6 +473,30 @@ export default function PersonalInfoForm({
               />
             </div>
           </div>
+          {(summaryPosterImage || targetRole.trim()) && (
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px]">
+              {targetRole.trim() && (
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <Briefcase className="w-3 h-3" />
+                  {t("personal.matching_role", "Cocokkan posisi:")} <strong>{targetRole}</strong>
+                </span>
+              )}
+              {summaryPosterImage && (
+                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <img src={summaryPosterImage} alt="Job poster" className="w-4 h-4 rounded object-cover" />
+                  <span>{t("personal.poster_ready", "Gambar loker terlampir")}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSummaryPosterImage("")}
+                    className="text-emerald-700 hover:text-red-600"
+                    title="Hapus gambar"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
           <Textarea
             value={formData.professionalSummary}
             onChange={e => handleChange("professionalSummary", e.target.value)}

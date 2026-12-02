@@ -286,6 +286,8 @@ The description should be 2-3 bullet points highlighting achievements and impact
         cvId: z.number(),
         text: z.string().trim().max(20000),
         context: z.enum(["summary", "description", "skill"]),
+        targetRole: z.string().trim().max(300).optional(),
+        imageUrl: z.string().max(10_000_000).optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -295,41 +297,103 @@ The description should be 2-3 bullet points highlighting achievements and impact
       if (cv.userId !== ctx.user.id)
         throw new TRPCError({ code: "FORBIDDEN", message: "Unauthorized" });
 
+      const hasImage = Boolean(input.imageUrl && input.imageUrl.trim().length > 0);
+      let cleanImageUrl: string | undefined;
+      if (hasImage) {
+        const rawUrl = input.imageUrl!.trim();
+        if (rawUrl.startsWith("data:image/")) {
+          cleanImageUrl = rawUrl;
+        } else {
+          try {
+            const parsed = new URL(rawUrl);
+            if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+              throw new Error("Invalid protocol");
+            }
+            cleanImageUrl = rawUrl;
+          } catch {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Format gambar tidak valid. Gunakan file gambar atau URL http/https.",
+            });
+          }
+        }
+      }
+
+      const targetRole = input.targetRole?.trim() || cv.targetRole?.trim() || "";
       const isIndonesian =
-        /meng|di|dan|yang|dengan|pada|ke|untuk|saya|tugas|kerja|sekolah|guru|siswa|pengalaman/i.test(input.text);
+        /meng|di|dan|yang|dengan|pada|ke|untuk|saya|tugas|kerja|sekolah|guru|siswa|pengalaman|lulusan/i.test(
+          `${input.text} ${targetRole}`
+        ) || !input.text.trim();
+
+      const cvContext =
+        input.context === "summary" || targetRole || cleanImageUrl
+          ? await buildCVContext(input.cvId)
+          : "";
 
       const contextGuide = {
-        summary: "Make it more compelling and professional for a CV summary",
+        summary: "Make it a complete, compelling 2-4 sentence CV professional summary",
         description: "Improve the job description with strong action verbs and measurable impact",
         skill: "Enhance the skill description to be more professional",
       };
 
+      const roleLineId = targetRole
+        ? `\nPosisi yang Dilamar / Ditargetkan: "${targetRole}"`
+        : "";
+      const roleLineEn = targetRole
+        ? `\nTarget Position: "${targetRole}"`
+        : "";
+      const imageGuideId = cleanImageUrl
+        ? `\nGambar Poster/Info Lowongan Terlampir: Baca seluruh kualifikasi, tanggung jawab, dan kata kunci dari gambar tersebut, lalu selaraskan ringkasan kandidat agar cocok dengan kebutuhan posisi di gambar tanpa mengarang pengalaman fiktif.`
+        : "";
+      const imageGuideEn = cleanImageUrl
+        ? `\nJob Poster Image Attached: Extract key requirements and keywords from the image, and tailor the summary to match them using the candidate's real background.`
+        : "";
+
       const prompt = isIndonesian
-        ? `Tingkatkan teks CV berikut agar sangat profesional, formal, menggunakan kata kerja aksi yang kuat (action verbs seperti 'Mengembangkan', 'Mengkoordinasikan', 'Merancang', 'Memfasilitasi', 'Meningkatkan'), dan menonjolkan capaian terukur.
+        ? `Tingkatkan teks CV berikut agar lengkap (minimal 2-4 kalimat padat untuk Ringkasan Profil), sangat profesional, formal, menggunakan kata kerja aksi yang kuat, dan menonjolkan capaian terukur sesuai latar belakang kandidat.
 Konteks: ${input.context === "summary"
-          ? "Ringkasan Profil Profesional (Professional Summary)"
+          ? "Ringkasan Profil Profesional (Professional Summary / Tentang Saya)"
           : input.context === "description"
             ? "Tanggung Jawab & Capaian Pekerjaan (Action-verb bullet points)"
             : "Keahlian"
-        }
-
+        }${roleLineId}${imageGuideId}
+${cvContext ? `\nData CV Kandidat:\n${cvContext}\n` : ""}
 Teks Asli:
-"${input.text}"
+"${input.text || "(Belum ada draf — buatkan berdasarkan Data CV Kandidat, posisi target, dan gambar lowongan jika ada)"}"
 
-KEMBALIKAN HANYA teks yang telah disempurnakan (tanpa tanda petik, tanpa kata pengantar apa pun). Jika berupa deskripsi tugas/pekerjaan, sajikan dalam butir-butir poin rapi menggunakan tanda '• '.`
-        : `Improve the following CV text to be more professional and impactful. ${contextGuide[input.context]}. Start bullets with strong action verbs and highlight accomplishments.
+ATURAN OUTPUT:
+- KEMBALIKAN HANYA isi teks akhirnya saja.
+- DILARANG menulis judul/label seperti "Professional Summary:", "Ringkasan Profil:", tanda bintang markdown (**), atau tanda petik pembuka/penutup.
+- Jika konteks adalah Ringkasan Profil, tulis 1 paragraf utuh (2-4 kalimat) yang langsung siap pakai dan relevan dengan posisi yang dilamar.
+- Jika berupa deskripsi tugas/pekerjaan, sajikan dalam butir-butir poin rapi menggunakan tanda '• '.`
+        : `Improve the following CV text to be complete, professional, and impactful. ${contextGuide[input.context]}. Start bullets with strong action verbs and highlight accomplishments.${roleLineEn}${imageGuideEn}
+${cvContext ? `\nCandidate CV Data:\n${cvContext}\n` : ""}
+Original text: "${input.text || "(No draft yet — write one based on the candidate CV data, target role, and attached job poster)"}"
 
-Original text: "${input.text}"
+OUTPUT RULES:
+- Return ONLY the final improved text, with NO heading/label (do NOT write "Professional Summary:"), NO markdown asterisks, and NO surrounding quotes.`;
 
-Provide only the improved text, without any explanation or quotes.`;
+      const userContent: any = cleanImageUrl
+        ? [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: cleanImageUrl } },
+          ]
+        : prompt;
 
       const response = await invokeLLM({
-        model: "gpt-4o-mini",
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: 300,
+        model: cleanImageUrl ? "gpt-4o" : "gpt-4o-mini",
+        messages: [{ role: "user", content: userContent }],
+        max_tokens: 2048,
       });
 
-      return { improvedText: response.choices[0]?.message?.content || "" };
+      const raw = response.choices[0]?.message?.content;
+      const textOut = typeof raw === "string" ? raw : "";
+      const cleaned = textOut
+        .replace(/^(?:[*_\s]*)(?:Professional Summary|Ringkasan Profil(?: Profesional)?|Tentang Saya)(?:[*_):\s]*)/i, "")
+        .replace(/^["'“]+|["'”]+$/g, "")
+        .trim();
+
+      return { improvedText: cleaned };
     }),
 
   // System prompt + CV context are injected server-side;

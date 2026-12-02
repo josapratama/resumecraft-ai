@@ -196,12 +196,21 @@ export default function SharePublicModal({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
-                <Eye className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                <span>
-                  {t("share_modal.views_counter", "CV publik ini telah dilihat {count} kali oleh pengunjung/rekruter.")
-                    .replace("{count}", String(viewsCount))}
-                </span>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex items-center gap-2.5 p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
+                  <Eye className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wide text-blue-700/80 font-semibold">Total Kunjungan</p>
+                    <p className="text-sm font-bold text-blue-950">{viewsCount} views</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 p-3 bg-emerald-50/60 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+                  <Globe2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wide text-emerald-700/80 font-semibold">Status Tautan</p>
+                    <p className="text-sm font-bold text-emerald-950">Publik &amp; Aktif</p>
+                  </div>
+                </div>
               </div>
             </div>
           )}

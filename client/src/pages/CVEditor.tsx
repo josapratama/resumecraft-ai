@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { exportCVToPDF } from "@/lib/pdfExport";
@@ -68,9 +68,12 @@ import CertificationsForm from "@/components/CVEditor/CertificationsForm";
 import LanguagesForm from "@/components/CVEditor/LanguagesForm";
 import CustomSectionsForm from "@/components/CVEditor/CustomSectionsForm";
 import ATSReadinessBadge from "@/components/CVEditor/ATSReadinessBadge";
-import CVEditorModals from "@/components/CVEditor/CVEditorModals";
 import CVPreview from "@/components/CVEditor/CVPreview";
-import { AIChatBox } from "@/components/AIChatBox";
+
+const CVEditorModals = lazy(() => import("@/components/CVEditor/CVEditorModals"));
+const AIChatBox = lazy(() =>
+  import("@/components/AIChatBox").then((m) => ({ default: m.AIChatBox }))
+);
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -1408,20 +1411,22 @@ export default function CVEditor() {
                   </Button>
                 </div>
 
-                <AIChatBox
-                  messages={chatMessages}
-                  onSendMessage={handleSendChatMessage}
-                  isLoading={chatMutation.isPending}
-                  height="calc(100vh - 250px)"
-                  placeholder={t("ai_chat.input_placeholder", "Ketik pertanyaan atau permintaan perbaikan CV...")}
-                  emptyStateMessage={t("ai_chat.empty_state", "Tanyakan apa saja untuk meningkatkan CV Anda...")}
-                  suggestedPrompts={[
-                    t("ai_chat.prompt_summary", "Review ringkasan profesional saya"),
-                    t("ai_chat.prompt_verbs", "Rekomendasikan action verbs yang kuat"),
-                    t("ai_chat.prompt_skills", "Bagaimana meningkatkan bagian keahlian saya?"),
-                    t("ai_chat.prompt_metrics", "Ubah deskripsi kerja menjadi terukur dengan metrik"),
-                  ]}
-                />
+                <Suspense fallback={<div className="p-4 text-xs text-neutral-500">Memuat AI Assistant...</div>}>
+                  <AIChatBox
+                    messages={chatMessages}
+                    onSendMessage={handleSendChatMessage}
+                    isLoading={chatMutation.isPending}
+                    height="calc(100vh - 250px)"
+                    placeholder={t("ai_chat.input_placeholder", "Ketik pertanyaan atau permintaan perbaikan CV...")}
+                    emptyStateMessage={t("ai_chat.empty_state", "Tanyakan apa saja untuk meningkatkan CV Anda...")}
+                    suggestedPrompts={[
+                      t("ai_chat.prompt_summary", "Review ringkasan profesional saya"),
+                      t("ai_chat.prompt_verbs", "Rekomendasikan action verbs yang kuat"),
+                      t("ai_chat.prompt_skills", "Bagaimana meningkatkan bagian keahlian saya?"),
+                      t("ai_chat.prompt_metrics", "Ubah deskripsi kerja menjadi terukur dengan metrik"),
+                    ]}
+                  />
+                </Suspense>
               </Card>
             </div>
           )}
@@ -1460,36 +1465,38 @@ export default function CVEditor() {
       </div>
 
       {/* Career AI & Feature Modals */}
-      <CVEditorModals
-        cvIdNum={cvIdNum}
-        cvData={cvData}
-        displayData={displayData}
-        template={template}
-        setTemplate={setTemplate}
-        setPreviewData={setPreviewData}
-        updateCVMutation={updateCVMutation}
-        handleBackupCV={handleBackupCV}
-        refetchFullCV={refetchFullCV}
-        t={t}
-        showATSModal={showATSModal} setShowATSModal={setShowATSModal}
-        showHRScreeningModal={showHRScreeningModal} setShowHRScreeningModal={setShowHRScreeningModal}
-        showWAPitchModal={showWAPitchModal} setShowWAPitchModal={setShowWAPitchModal}
-        showCoverLetterModal={showCoverLetterModal} setShowCoverLetterModal={setShowCoverLetterModal}
-        showInterviewModal={showInterviewModal} setShowInterviewModal={setShowInterviewModal}
-        showTranslateModal={showTranslateModal} setShowTranslateModal={setShowTranslateModal}
-        showShareModal={showShareModal} setShowShareModal={setShowShareModal}
-        showStyleModal={showStyleModal} setShowStyleModal={setShowStyleModal}
-        showGrammarModal={showGrammarModal} setShowGrammarModal={setShowGrammarModal}
-        showEmailDraftModal={showEmailDraftModal} setShowEmailDraftModal={setShowEmailDraftModal}
-        showJobTrackerModal={showJobTrackerModal} setShowJobTrackerModal={setShowJobTrackerModal}
-        showChecklistModal={showChecklistModal} setShowChecklistModal={setShowChecklistModal}
-        showSalaryModal={showSalaryModal} setShowSalaryModal={setShowSalaryModal}
-        showPitchModal={showPitchModal} setShowPitchModal={setShowPitchModal}
-        showGalleryModal={showGalleryModal} setShowGalleryModal={setShowGalleryModal}
-        showJobMatcherModal={showJobMatcherModal} setShowJobMatcherModal={setShowJobMatcherModal}
-        showDuplicateModal={showDuplicateModal} setShowDuplicateModal={setShowDuplicateModal}
-        showSnapshotModal={showSnapshotModal} setShowSnapshotModal={setShowSnapshotModal}
-      />
+      <Suspense fallback={null}>
+        <CVEditorModals
+          cvIdNum={cvIdNum}
+          cvData={cvData}
+          displayData={displayData}
+          template={template}
+          setTemplate={setTemplate}
+          setPreviewData={setPreviewData}
+          updateCVMutation={updateCVMutation}
+          handleBackupCV={handleBackupCV}
+          refetchFullCV={refetchFullCV}
+          t={t}
+          showATSModal={showATSModal} setShowATSModal={setShowATSModal}
+          showHRScreeningModal={showHRScreeningModal} setShowHRScreeningModal={setShowHRScreeningModal}
+          showWAPitchModal={showWAPitchModal} setShowWAPitchModal={setShowWAPitchModal}
+          showCoverLetterModal={showCoverLetterModal} setShowCoverLetterModal={setShowCoverLetterModal}
+          showInterviewModal={showInterviewModal} setShowInterviewModal={setShowInterviewModal}
+          showTranslateModal={showTranslateModal} setShowTranslateModal={setShowTranslateModal}
+          showShareModal={showShareModal} setShowShareModal={setShowShareModal}
+          showStyleModal={showStyleModal} setShowStyleModal={setShowStyleModal}
+          showGrammarModal={showGrammarModal} setShowGrammarModal={setShowGrammarModal}
+          showEmailDraftModal={showEmailDraftModal} setShowEmailDraftModal={setShowEmailDraftModal}
+          showJobTrackerModal={showJobTrackerModal} setShowJobTrackerModal={setShowJobTrackerModal}
+          showChecklistModal={showChecklistModal} setShowChecklistModal={setShowChecklistModal}
+          showSalaryModal={showSalaryModal} setShowSalaryModal={setShowSalaryModal}
+          showPitchModal={showPitchModal} setShowPitchModal={setShowPitchModal}
+          showGalleryModal={showGalleryModal} setShowGalleryModal={setShowGalleryModal}
+          showJobMatcherModal={showJobMatcherModal} setShowJobMatcherModal={setShowJobMatcherModal}
+          showDuplicateModal={showDuplicateModal} setShowDuplicateModal={setShowDuplicateModal}
+          showSnapshotModal={showSnapshotModal} setShowSnapshotModal={setShowSnapshotModal}
+        />
+      </Suspense>
 
       {/* Mobile Sticky Floating Navigation & Quick Action Bar */}
       <div className="lg:hidden fixed bottom-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">

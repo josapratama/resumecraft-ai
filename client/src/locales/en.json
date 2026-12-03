@@ -431,7 +431,8 @@
     "target_position_placeholder": "Target position (optional, e.g. Data Analyst / Admin)",
     "poster_ready": "Job poster attached",
     "poster_attached": "Job poster attached. Click 'Enhance with AI' to tailor.",
-    "image_too_large": "Maximum image size is 6MB"
+    "image_too_large": "Maximum image size is 6MB",
+    "undo_ai": "Undo AI Edit"
   },
   "education": {
     "title": "Education",

@@ -72,6 +72,7 @@ export default function WorkExperienceForm({
   });
   const [expTargetPosition, setExpTargetPosition] = useState("");
   const [expPosterImage, setExpPosterImage] = useState("");
+  const [previousDescription, setPreviousDescription] = useState<string | null>(null);
 
   const handleExpPosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -222,6 +223,9 @@ export default function WorkExperienceForm({
     });
     setEditingId(null);
     setIsCurrent(false);
+    setExpTargetPosition("");
+    setExpPosterImage("");
+    setPreviousDescription(null);
   };
 
   const handleSave = () => {
@@ -413,6 +417,7 @@ export default function WorkExperienceForm({
                             toast.error(t("experience.write_desc_first", "Write a description first before improving"));
                             return;
                           }
+                          setPreviousDescription(formData.description);
                           setIsImprovingText(true);
                           improveTextMutation.mutate({
                             cvId,
@@ -482,6 +487,18 @@ export default function WorkExperienceForm({
                           <X className="w-3 h-3" />
                         </button>
                       </span>
+                    )}
+                    {previousDescription !== null && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, description: previousDescription }));
+                          setPreviousDescription(null);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-medium transition-colors"
+                      >
+                        ↺ {t("personal.undo_ai", "Kembalikan Sebelum AI")}
+                      </button>
                     )}
                   </div>
                   <Textarea

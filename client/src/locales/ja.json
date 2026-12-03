@@ -429,7 +429,8 @@
     "target_position_placeholder": "応募職種（任意、例：データアナリスト / 事務）",
     "poster_ready": "求人画像を添付済み",
     "poster_attached": "求人画像を添付しました。「AIで推敲」をクリックして最適化します。",
-    "image_too_large": "画像サイズは最大6MBまでです"
+    "image_too_large": "画像サイズは最大6MBまでです",
+    "undo_ai": "AI編集を元に戻す"
   },
   "education": {
     "title": "学歴",

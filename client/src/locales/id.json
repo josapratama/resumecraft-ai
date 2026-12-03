@@ -431,7 +431,8 @@
     "target_position_placeholder": "Posisi yang dilamar (opsional, cth: Data Analyst / Admin)",
     "poster_ready": "Gambar loker terlampir",
     "poster_attached": "Gambar lowongan dilampirkan. Klik 'Tingkatkan dengan AI' untuk mencocokkan.",
-    "image_too_large": "Ukuran gambar maksimal 6MB"
+    "image_too_large": "Ukuran gambar maksimal 6MB",
+    "undo_ai": "Kembalikan Sebelum AI"
   },
   "education": {
     "title": "Pendidikan",

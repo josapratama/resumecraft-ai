@@ -116,6 +116,7 @@ export default function PersonalInfoForm({
   const [showCropperModal, setShowCropperModal] = useState<boolean>(false);
   const [summaryPosterImage, setSummaryPosterImage] = useState<string>("");
   const [summaryTargetPosition, setSummaryTargetPosition] = useState<string>("");
+  const [previousSummary, setPreviousSummary] = useState<string | null>(null);
 
   const handleSummaryPosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -189,6 +190,7 @@ export default function PersonalInfoForm({
       toast.error(t("personal.write_summary_first", "Tulis draf ringkasan, isi posisi target, atau lampirkan gambar lowongan terlebih dahulu"));
       return;
     }
+    setPreviousSummary(formData.professionalSummary);
     setIsImprovingText(true);
     improveTextMutation.mutate({
       cvId,
@@ -497,6 +499,18 @@ export default function PersonalInfoForm({
                   <X className="w-3 h-3" />
                 </button>
               </span>
+            )}
+            {previousSummary !== null && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleChange("professionalSummary", previousSummary);
+                  setPreviousSummary(null);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-medium transition-colors"
+              >
+                ↺ {t("personal.undo_ai", "Kembalikan Sebelum AI")}
+              </button>
             )}
           </div>
           <Textarea

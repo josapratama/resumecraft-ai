@@ -211,6 +211,8 @@
     "switch": "Switch Language"
   },
   "common": {
+    "loading_page": "Loading page...",
+    "loading_ai": "Loading AI Assistant...",
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
@@ -424,7 +426,12 @@
     "saved": "Saved & Up to Date",
     "unsaved": "Unsaved changes",
     "adjust_photo": "Adjust Frame",
-    "photo_cropped_success": "Profile photo framed successfully! Click Save to apply."
+    "photo_cropped_success": "Profile photo framed successfully! Click Save to apply.",
+    "attach_job_image": "Job Poster",
+    "target_position_placeholder": "Target position (optional, e.g. Data Analyst / Admin)",
+    "poster_ready": "Job poster attached",
+    "poster_attached": "Job poster attached. Click 'Enhance with AI' to tailor.",
+    "image_too_large": "Maximum image size is 6MB"
   },
   "education": {
     "title": "Education",
@@ -906,10 +913,6 @@
     "stt_unsupported": "Speech-to-Text is not supported on this browser. Please use Chrome or Edge.",
     "mic_active": "Please speak now... Microphone is listening.",
     "transcribed": "Speech transcribed to text successfully!"
-  },
-  "common": {
-    "loading_page": "Loading page...",
-    "loading_ai": "Loading AI Assistant..."
   },
   "ats": {
     "live_gap_title": "Live Keyword Gap Preview",

@@ -25,7 +25,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import AIAssistant from "./AIAssistant";
-import { Trash2, Plus, Wand2, Pencil, MapPin, Calendar, Briefcase, Sparkles, Check } from "lucide-react";
+import { Trash2, Plus, Wand2, Pencil, MapPin, Calendar, Briefcase, Sparkles, Check, ImagePlus, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import type { WorkExperience } from "@/types/cv";
 import { toast } from "sonner";
@@ -70,6 +70,30 @@ export default function WorkExperienceForm({
     endDate: "",
     description: "",
   });
+  const [expTargetPosition, setExpTargetPosition] = useState("");
+  const [expPosterImage, setExpPosterImage] = useState("");
+
+  const handleExpPosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(t("personal.invalid_image_type", "Harap unggah file gambar yang valid (JPG, PNG, WebP)"));
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      toast.error(t("personal.image_too_large", "Ukuran gambar maksimal 6MB"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setExpPosterImage(reader.result);
+        toast.success(t("personal.poster_attached", "Gambar lowongan dilampirkan. Klik 'Improve' untuk mencocokkan."));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const improveTextMutation = trpc.cvAI.improveText.useMutation({
     onSuccess: (data: any) => {
@@ -366,16 +390,26 @@ export default function WorkExperienceForm({
 
                 {/* Description */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <Label className="text-xs font-semibold text-neutral-600 uppercase tracking-wider">
                       {t("experience.responsibilities_label", "Key Responsibilities & Achievements")}
                     </Label>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      <label className="cursor-pointer inline-flex items-center gap-1 px-2 h-7 rounded-lg border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 text-xs font-medium transition-colors">
+                        <ImagePlus className="w-3 h-3 text-emerald-600" />
+                        <span>{t("personal.attach_job_image", "Gambar Loker")}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleExpPosterUpload}
+                          className="hidden"
+                        />
+                      </label>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          if (!formData.description.trim()) {
+                          if (!formData.description.trim() && !expTargetPosition.trim() && !expPosterImage) {
                             toast.error(t("experience.write_desc_first", "Write a description first before improving"));
                             return;
                           }
@@ -384,10 +418,12 @@ export default function WorkExperienceForm({
                             cvId,
                             text: formData.description,
                             context: "description",
+                            targetRole: expTargetPosition.trim() || undefined,
+                            imageUrl: expPosterImage || undefined,
                           });
                         }}
                         disabled={
-                          isImprovingText || !formData.description.trim()
+                          isImprovingText || (!formData.description.trim() && !expTargetPosition.trim() && !expPosterImage)
                         }
                         className="h-7 gap-1.5 text-xs border-neutral-200 text-neutral-700 hover:bg-neutral-100 rounded-lg px-2"
                       >
@@ -422,6 +458,31 @@ export default function WorkExperienceForm({
                         }
                       />
                     </div>
+                  </div>
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <div className="relative flex-1 min-w-[200px]">
+                      <Briefcase className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <Input
+                        value={expTargetPosition}
+                        onChange={e => setExpTargetPosition(e.target.value)}
+                        placeholder={t("personal.target_position_placeholder", "Posisi yang dilamar (opsional, cth: Data Analyst / Admin)")}
+                        className="pl-8 h-8 text-xs border-neutral-200 focus:border-indigo-500 rounded-lg bg-neutral-50/70"
+                      />
+                    </div>
+                    {expPosterImage && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px]">
+                        <img src={expPosterImage} alt="Job poster" className="w-4 h-4 rounded object-cover" />
+                        <span>{t("personal.poster_ready", "Gambar loker terlampir")}</span>
+                        <button
+                          type="button"
+                          onClick={() => setExpPosterImage("")}
+                          className="text-emerald-700 hover:text-red-600"
+                          title="Hapus gambar"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    )}
                   </div>
                   <Textarea
                     value={formData.description}

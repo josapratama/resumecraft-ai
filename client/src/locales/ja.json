@@ -424,7 +424,12 @@
     "saved": "保存済み",
     "unsaved": "未保存の変更があります",
     "adjust_photo": "写真を調整",
-    "photo_cropped_success": "証明写真のトリミングが完了しました！適用するには保存をクリックしてください。"
+    "photo_cropped_success": "証明写真のトリミングが完了しました！適用するには保存をクリックしてください。",
+    "attach_job_image": "求人画像",
+    "target_position_placeholder": "応募職種（任意、例：データアナリスト / 事務）",
+    "poster_ready": "求人画像を添付済み",
+    "poster_attached": "求人画像を添付しました。「AIで推敲」をクリックして最適化します。",
+    "image_too_large": "画像サイズは最大6MBまでです"
   },
   "education": {
     "title": "学歴",

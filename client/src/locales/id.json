@@ -211,6 +211,8 @@
     "switch": "Ganti Bahasa"
   },
   "common": {
+    "loading_page": "Memuat halaman...",
+    "loading_ai": "Memuat AI Assistant...",
     "loading": "Memuat...",
     "save": "Simpan",
     "cancel": "Batal",
@@ -424,7 +426,12 @@
     "saved": "Tersimpan & Terkini",
     "unsaved": "Ada perubahan belum disimpan",
     "adjust_photo": "Paskan Foto",
-    "photo_cropped_success": "Foto berhasil dipotong & disesuaikan! Klik Simpan untuk menerapkan."
+    "photo_cropped_success": "Foto berhasil dipotong & disesuaikan! Klik Simpan untuk menerapkan.",
+    "attach_job_image": "Gambar Loker",
+    "target_position_placeholder": "Posisi yang dilamar (opsional, cth: Data Analyst / Admin)",
+    "poster_ready": "Gambar loker terlampir",
+    "poster_attached": "Gambar lowongan dilampirkan. Klik 'Tingkatkan dengan AI' untuk mencocokkan.",
+    "image_too_large": "Ukuran gambar maksimal 6MB"
   },
   "education": {
     "title": "Pendidikan",
@@ -906,10 +913,6 @@
     "stt_unsupported": "Fitur Speech-to-Text tidak didukung browser ini. Gunakan Google Chrome atau Edge.",
     "mic_active": "Silakan bicara sekarang... Mikrofon aktif.",
     "transcribed": "Suara berhasil ditranskripsikan ke teks!"
-  },
-  "common": {
-    "loading_page": "Memuat halaman...",
-    "loading_ai": "Memuat AI Assistant..."
   },
   "ats": {
     "live_gap_title": "Pratinjau Kesenjangan Kata Kunci",

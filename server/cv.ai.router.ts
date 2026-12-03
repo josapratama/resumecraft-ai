@@ -319,7 +319,7 @@ The description should be 2-3 bullet points highlighting achievements and impact
         }
       }
 
-      const targetRole = input.targetRole?.trim() || cv.targetRole?.trim() || "";
+      const targetRole = input.targetRole?.trim() || "";
       const isIndonesian =
         /meng|di|dan|yang|dengan|pada|ke|untuk|saya|tugas|kerja|sekolah|guru|siswa|pengalaman|lulusan/i.test(
           `${input.text} ${targetRole}`

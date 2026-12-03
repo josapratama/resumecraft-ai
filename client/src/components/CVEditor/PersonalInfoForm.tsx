@@ -115,6 +115,7 @@ export default function PersonalInfoForm({
   const [rawImageForCrop, setRawImageForCrop] = useState<string>("");
   const [showCropperModal, setShowCropperModal] = useState<boolean>(false);
   const [summaryPosterImage, setSummaryPosterImage] = useState<string>("");
+  const [summaryTargetPosition, setSummaryTargetPosition] = useState<string>("");
 
   const handleSummaryPosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -184,7 +185,7 @@ export default function PersonalInfoForm({
   };
 
   const handleImproveText = () => {
-    if (!formData.professionalSummary.trim() && !targetRole.trim() && !summaryPosterImage) {
+    if (!formData.professionalSummary.trim() && !summaryTargetPosition.trim() && !summaryPosterImage) {
       toast.error(t("personal.write_summary_first", "Tulis draf ringkasan, isi posisi target, atau lampirkan gambar lowongan terlebih dahulu"));
       return;
     }
@@ -193,7 +194,7 @@ export default function PersonalInfoForm({
       cvId,
       text: formData.professionalSummary,
       context: "summary",
-      targetRole: targetRole.trim() || undefined,
+      targetRole: summaryTargetPosition.trim() || undefined,
       imageUrl: summaryPosterImage || undefined,
     });
   };
@@ -454,7 +455,7 @@ export default function PersonalInfoForm({
                 variant="outline"
                 size="sm"
                 onClick={handleImproveText}
-                disabled={isImprovingText || (!formData.professionalSummary.trim() && !targetRole.trim() && !summaryPosterImage)}
+                disabled={isImprovingText || (!formData.professionalSummary.trim() && !summaryTargetPosition.trim() && !summaryPosterImage)}
                 className="gap-1.5 border-neutral-200 text-neutral-700 hover:bg-neutral-100 text-xs h-7 px-2.5 rounded-lg"
               >
                 {isImprovingText ? (
@@ -473,30 +474,31 @@ export default function PersonalInfoForm({
               />
             </div>
           </div>
-          {(summaryPosterImage || targetRole.trim()) && (
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px]">
-              {targetRole.trim() && (
-                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  <Briefcase className="w-3 h-3" />
-                  {t("personal.matching_role", "Cocokkan posisi:")} <strong>{targetRole}</strong>
-                </span>
-              )}
-              {summaryPosterImage && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  <img src={summaryPosterImage} alt="Job poster" className="w-4 h-4 rounded object-cover" />
-                  <span>{t("personal.poster_ready", "Gambar loker terlampir")}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSummaryPosterImage("")}
-                    className="text-emerald-700 hover:text-red-600"
-                    title="Hapus gambar"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              )}
+          <div className="mb-2.5 flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px]">
+              <Briefcase className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Input
+                value={summaryTargetPosition}
+                onChange={e => setSummaryTargetPosition(e.target.value)}
+                placeholder={t("personal.target_position_placeholder", "Posisi yang dilamar (opsional, cth: Data Analyst / Admin)")}
+                className="pl-8 h-8 text-xs border-neutral-200 focus:border-indigo-500 rounded-lg bg-neutral-50/70"
+              />
             </div>
-          )}
+            {summaryPosterImage && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px]">
+                <img src={summaryPosterImage} alt="Job poster" className="w-4 h-4 rounded object-cover" />
+                <span>{t("personal.poster_ready", "Gambar loker terlampir")}</span>
+                <button
+                  type="button"
+                  onClick={() => setSummaryPosterImage("")}
+                  className="text-emerald-700 hover:text-red-600"
+                  title="Hapus gambar"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+          </div>
           <Textarea
             value={formData.professionalSummary}
             onChange={e => handleChange("professionalSummary", e.target.value)}
